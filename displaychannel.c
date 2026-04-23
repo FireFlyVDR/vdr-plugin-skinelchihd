@@ -343,19 +343,19 @@ cString cSkinElchiHDDisplayChannel::CheckLogoFile(const cChannel *Channel, const
    if (!Channel || !Channel->Name())
       return NULL;
 
-   cString ext[2];
+   const char *ext[2];
 #ifdef GRAPHICSMAGICK
 #define MAX_LOGO_FMT 1
-   ext[0] = cString("png");
+   ext[0] = "png";
 #else
 #define MAX_LOGO_FMT 2
    if (ElchiConfig.LogoSVGFirst == 0)
    {
-      ext[0] = cString("svg");
-      ext[1] = cString("png");
+      ext[0] = "svg";
+      ext[1] = "png";
    } else {
-      ext[0] = cString("png");
-      ext[1] = cString("svg");
+      ext[0] = "png";
+      ext[1] = "svg";
    }
 #endif
 
@@ -369,19 +369,19 @@ cString cSkinElchiHDDisplayChannel::CheckLogoFile(const cChannel *Channel, const
 
    for (int e = 0; e < MAX_LOGO_FMT; e++)
    {
-      filename = cString::sprintf("%s/%s.%s", path, Channel->Name(), *ext[e]);
+      filename = cString::sprintf("%s/%s.%s", path, Channel->Name(), ext[e]);
       if (access(filename, F_OK) == 0) // the file exists
          return filename;
       else {
-         filename = cString::sprintf("%s/%s.%s", path, *ChannelNameLC, *ext[e]);
+         filename = cString::sprintf("%s/%s.%s", path, *ChannelNameLC, ext[e]);
          if (access(filename, F_OK) == 0) // the file exists
             return filename;
          else {
-            filename = cString::sprintf("%s/%s.%s", path, *ChannelNameLC_, *ext[e]);
+            filename = cString::sprintf("%s/%s.%s", path, *ChannelNameLC_, ext[e]);
             if (access(filename, F_OK) == 0) // the file exists
                return filename;
             else {
-               filename = cString::sprintf("%s/%s.%s", path, *Channel->GetChannelID().ToString(), *ext[e]);
+               filename = cString::sprintf("%s/%s.%s", path, *Channel->GetChannelID().ToString(), ext[e]);
                if (access(filename, F_OK) == 0) // the file exists
                   return filename;
             }
