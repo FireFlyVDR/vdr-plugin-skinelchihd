@@ -222,7 +222,7 @@ void cSkinElchiHDDisplayReplay::SetScrollTitle(const char *Title)
    DELETENULL(spmTitle);
 
    spmTitle = new cScrollingPixmap(osd, cRect(x0, y0, w, smallFont->Height()),
-                                   smallFont, 256, Theme.Color(clrMenuTitleFg));
+                                   smallFont, 256, Theme.Color(clrReplayTitleFg));
    spmTitle->SetText(Title, smallFont);
 
    LOCK_PIXMAPS;
