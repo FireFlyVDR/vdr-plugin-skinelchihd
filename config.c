@@ -30,6 +30,7 @@ cSkinElchiHDConfig::cSkinElchiHDConfig(void)
    EpgImageSize = 3;
    EpgImageDisplayTime = 3;
    EpgImageEventIdOnly = 0;
+   EpgImageFrame = EPGIMGFRAME_FRAME;
    EpgShowRemoteTimers = 1;
 
    // channel display

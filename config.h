@@ -13,6 +13,11 @@
 #include <vdr/themes.h>
 #include <vdr/config.h>
 
+#define EPGIMGFRAME_FRAME 0
+#define EPGIMGFRAME_SHADOW 1
+#define EPGIMGFRAME_RAISED 2
+#define EPGIMGFRAME_POLAROID 3
+#define EPGIMGFRAME_NONE 4
 
 class cSkinElchiHDConfig
 {
@@ -42,6 +47,7 @@ public:
    int EpgImageSize;
    int EpgImageDisplayTime;
    int EpgImageEventIdOnly;
+   int EpgImageFrame;
    int EpgShowRemoteTimers;
 
    int showAudioInfo;

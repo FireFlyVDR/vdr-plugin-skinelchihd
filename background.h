@@ -91,14 +91,14 @@ private:
    void Clear();
 
    cPixmap *pixmap;
-   int w, h, frameSize;
+   int wPixmap, hPixmap, wImage, hImage, border;
    bool active;
    cString channelID;
    tEventID eventID;
    cString recordingPath;
    cString imageFilename;
    cTimeMs epgimageTimer;
-   int maxImage, currentImage;
+   int maxImage, currentImage, imageLastXOffset;
    cOSDImage *imgEPG[MAXEPGIMAGES];
    cMutex mtxImages;
    cMutex mtxEventID;
@@ -106,7 +106,7 @@ private:
    cString CheckForImage(cString imageFile);
 
 public:
-   cEpgImage(cPixmap *Pixmap,int Width, int Height, int FrameSize);
+   cEpgImage(cPixmap *Pixmap,int Border);
    ~cEpgImage();
    bool PutEventID(const char *strChannel, tEventID EventID);
    bool PutRecording(const char *recPath);

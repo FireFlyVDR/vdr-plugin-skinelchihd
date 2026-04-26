@@ -26,7 +26,6 @@ private:
    void DrawScrollbar(int Total, int Offset, int Shown, int Top, int Height);
    void SetTextScrollbar(void);
    void DrawTitle(bool Force = false);
-   void DrawImageFrame(void);
    void SetItemBackground(int Index, bool Current, bool Selectable, int xScrollArea);
    int scrollTotalLines, scrollShownLines, scrollOffsetLines, scrollbarTop, scrollbarHeight;
    bool SetItemEventBase(const cEvent *Event, int Index, bool Current, bool Selectable, const cChannel *Channel, bool WithDate, eTimerMatch TimerMatch, bool TimerActive, bool IsRecording, bool TimerLocal);
@@ -59,7 +58,6 @@ private:
    u_int32_t eventID;
    int timercheck;
    int epgImageLines;
-   cSize epgImageSize;
    timeval lasttime;
    int tabs[MaxTabs];
    cString stripXmlTag(cString source, const char* tag);

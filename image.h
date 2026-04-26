@@ -16,19 +16,20 @@
 class cOSDImage : public cListObject
 {
 public:
-   cOSDImage(cString Filename, int Width, int Height);
-   cOSDImage(cString Filename, int Width, int Height, int Border);
+   cOSDImage(const char *Filename, bool IsLogo, int Width, int Height, int Border);
    ~cOSDImage();
    inline cImage *GetImage() { return image; }
    inline int Width() { return widthImage; }
    inline int Height() { return heightImage; }
 
 private:
-   cString imagefilename;
-   int width, height, border, widthImage, heightImage;
+   int width, height, borders, widthImage, heightImage;
    cImage *image;
 
-   bool LoadImage(bool isLogo);
+   bool LoadImage(const char *Filename, bool isLogo);
+#ifndef GRAPHICSMAGICK
+   bool LoadSVGLogo(const char *Filename);
+#endif
 };
 
 void DrawShadedRectangle(cPixmap *pm, tColor color, const cRect &area = cRect::Null);

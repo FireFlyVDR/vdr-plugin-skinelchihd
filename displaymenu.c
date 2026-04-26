@@ -174,7 +174,7 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
          case 5: epgImageLines = 11; break;
          default: epgImageLines = 7;
       }
-      x4 = x6 - epgImageLines*slh*4/3;
+      x4 = x6 - epgImageLines*slh*16/9 + lh2;
       y4 = y3 + slh + epgImageLines*slh;
    }
 
@@ -218,8 +218,9 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
    pmMenu->Clear();
 
    // EPG image
-   epgImageSize = cSize((epgImageLines*slh - 2*border)*4/3, epgImageLines*slh - 2*border);
-   pmEPGImage = osd->CreatePixmap(LYR_HIDDEN, cRect(x4, y3 + slh/2, 2*border + epgImageSize.Width(), 2*border + epgImageSize.Height()));
+   int hEpgImage = (epgImageLines*slh - 2*border);
+   int wEphImage = hEpgImage*16/9;
+   pmEPGImage = osd->CreatePixmap(LYR_HIDDEN, cRect(x4, y3 + slh/2, 2*border + wEphImage, 2*border + hEpgImage));
 
    // create selector BG
    pmCurrentItemBG = osd->CreatePixmap(LYR_HIDDEN, cRect(0, 0, x5 - x0, lh));
@@ -476,23 +477,6 @@ void cSkinElchiHDDisplayMenu::Clear(void)
       cPixmap *tmpPixmap = pmEvent;
       pmEvent = NULL;
       osd->DestroyPixmap(tmpPixmap);
-   }
-}
-
-void cSkinElchiHDDisplayMenu::DrawImageFrame()
-{
-   if (pmEPGImage) {
-      LOCK_PIXMAPS;
-      pmEPGImage->Clear();
-      int h = epgImageSize.Height() + 2*border;
-      int w = epgImageSize.Width() + 2*border;
-      for (int b = 0; b < border; b++) {
-         bool inner = b < border*2/3;
-         pmEPGImage->DrawRectangle(cRect(b, b, w - b - b, 1), inner ? 0xFFD2D2D2 : 0xFF525252);
-         pmEPGImage->DrawRectangle(cRect(b, h - 1 - b, w - b - b, 1), inner ? 0xFF525252 : 0xFFD2D2D2);
-         pmEPGImage->DrawRectangle(cRect(b, b + 1, 1, h - b - b - 2), inner ? 0xFFDDDDDD : 0xFF646464);
-         pmEPGImage->DrawRectangle(cRect(w - 1 - b, b + 1, 1, h - b - b - 2), inner ? 0xFF646464 : 0xFFDDDDDD);
-      }
    }
 }
 
@@ -1263,11 +1247,10 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
 
    if (epgimagesize) {  // != 0, that is: is desired and can be displayed
       if (!epgimageThread) {
-         epgimageThread = new cEpgImage(pmEPGImage, epgImageSize.Width(), epgImageSize.Height(), border);
+         epgimageThread = new cEpgImage(pmEPGImage, border);
       }
 
       // start conversion via PutEventID
-      pmEPGImage->Clear();
       hasEPGimages = epgimageThread->PutEventID((const char *)Event->ChannelID().ToString(), Event->EventID());
 
       if (hasEPGimages) {
@@ -1276,8 +1259,6 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          cRect vPort = pmEPGImage->ViewPort();
          vPort.SetHeight(epgImageLines * slh);
          pmEPGImage->SetViewPort(vPort);
-         pmEPGImage->SetLayer(LYR_TEXT);
-         DrawImageFrame();
       }
    }
 
@@ -1495,7 +1476,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
 
    if (epgimagesize) { // != 0, that is: is requested and can be displayed
       if (!epgimageThread) {
-         epgimageThread = new cEpgImage(pmEPGImage, epgImageSize.Width(), epgImageSize.Height(), border);
+         epgimageThread = new cEpgImage(pmEPGImage, border);
       }
 
       // start conversion via PutRecording
@@ -1506,8 +1487,6 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          cRect vPort = pmEPGImage->ViewPort();
          vPort.SetHeight(epgImageLines * slh);
          pmEPGImage->SetViewPort(vPort);
-         pmEPGImage->SetLayer(LYR_TEXT);
-         DrawImageFrame();
       }
    }
 
@@ -1518,7 +1497,8 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
    // Parentalrating
    if ((ElchiConfig.showRecDetails == 2) && Info->GetEvent()->ParentalRating()) {
       cString buffer = cString::sprintf(" %s ", *Info->GetEvent()->GetParentalRatingString());
-      pmMenu->DrawText(cPoint(x1, y), buffer, Theme.Color(clrMenuEventVpsFg), Theme.Color(clrMenuEventVpsBg), smallfont);
+      int w = font->Width(buffer);
+      pmMenu->DrawText(cPoint(x1 + textwidth - w - lh/2, y), buffer, Theme.Color(clrMenuEventVpsFg), Theme.Color(clrMenuEventVpsBg), smallfont, w);
    }
    y += lh;
 
@@ -1666,6 +1646,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          else
             text.Append(cString::sprintf(" (%s: %llu MB)", tr("cutted"), recsizeCutted/MEGABYTE(1)));
       }
+
 #if defined(APIVERSNUM) && APIVERSNUM >= 20506
       if (Info->Errors() >= 0)
          text.Append(cString::sprintf("\n%s: %d", trVDR("errors"), Info->Errors()));
@@ -1912,7 +1893,6 @@ void cSkinElchiHDDisplayMenu::Flush(void)
       LOCK_TIMERS_READ
       const cTimer *nexttimer = Timers->GetNextActiveTimer();
       if (nexttimer) {
-         const cFont *font = cFont::GetFont(fontOsd);
          Epgsearch_lastconflictinfo_v1_0 conflictinfo;
          conflictinfo.nextConflict = 0;
 

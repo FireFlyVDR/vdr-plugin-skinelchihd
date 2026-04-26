@@ -314,23 +314,27 @@ bool cScrollingPixmap::Update()
 ///
 /// load and buffer EPG images
 /// provide pointer to EPG image on request
-/// load EPG image in separate thread
+/// load EPG images in separate thread
 /// Instance exists from SetEvent until cMenu is closed
 ///
-cEpgImage::cEpgImage(cPixmap *Pixmap, int Width, int Height, int FrameSize)
+cEpgImage::cEpgImage(cPixmap *Pixmap, int Border)
 :cThread("skinelchiHD-cEpgImage")
 {
    DSYSLOG("skinelchiHD: cEpgImage");
    pixmap = Pixmap;
-   w = Width;
-   h = Height;
-   frameSize = FrameSize;
+   wPixmap = Pixmap->ViewPort().Width();
+   hPixmap = Pixmap->ViewPort().Height();
+   wImage = wPixmap - 2*Border;
+   hImage = hPixmap - 2*Border;
+   border = Border;
    active = false;
    eventID = 0;
    channelID = NULL;
    recordingPath = NULL;
    maxImage = 0;
    currentImage = -1;
+   imageLastXOffset = wPixmap;
+   pixmap->Clear();
 
    Start();
 }
@@ -362,7 +366,7 @@ void cEpgImage::Clear()
    DSYSLOG("skinelchiHD: cEpgImage::Clear() (%d)", maxImage);
    cMutexLock mtxImagesLock(&mtxImages);
    if (maxImage > 0)
-      for (int i = 0; i<maxImage; i++)
+      for (int i = 0; i < maxImage; i++)
          delete imgEPG[i];
    maxImage = 0;
    currentImage = -1;
@@ -489,11 +493,55 @@ bool cEpgImage::Update()
 
          {  // locking block
             LOCK_PIXMAPS;
-            int xOffset = (w - imgEPG[currentImage]->Width())/2;
-            if (xOffset > 0)
-               pixmap->DrawRectangle(cRect(frameSize, frameSize, w, h), 0xFF808080);
-            pixmap->DrawImage(cPoint(frameSize + xOffset, frameSize), *imgEPG[currentImage]->GetImage());
-            pixmap->SetLayer(LYR_TEXT);
+            if (imgEPG[currentImage]->GetImage()) {  // skip images which could not be loaded
+               int imageXOffset = wImage - imgEPG[currentImage]->Width();
+               if (imageLastXOffset != imageXOffset) {
+                  if (imageLastXOffset < imageXOffset)
+                     pixmap->DrawRectangle(cRect(0, 0, imageXOffset + 2*border, hPixmap), clrTransparent);
+
+                  int line = border/4;
+                  switch (ElchiConfig.EpgImageFrame) {
+                     case EPGIMGFRAME_FRAME:
+                        for (int b = 0; b < border; b++) {
+                           bool inner = b < border*2/3;
+                           pixmap->DrawRectangle(cRect(imageXOffset + b, b, wPixmap - imageXOffset - 2*b, 1), inner ? 0xFFD2D2D2 : 0xFF525252);
+                           pixmap->DrawRectangle(cRect(imageXOffset + b, hPixmap - 1 - b, wPixmap - imageXOffset - 2*b, 1), inner ? 0xFF525252 : 0xFFD2D2D2);
+                           pixmap->DrawRectangle(cRect(imageXOffset + b, b + 1, 1, hPixmap - 2*b - 2), inner ? 0xFFDDDDDD : 0xFF646464);
+                           pixmap->DrawRectangle(cRect(wPixmap - 1 - b, b + 1, 1, hPixmap - 2*b - 2), inner ? 0xFF646464 : 0xFFDDDDDD);
+                        }
+                        break;
+
+                     case EPGIMGFRAME_SHADOW:
+                        pixmap->DrawRectangle(cRect(imageXOffset + border, border - line,   wImage - imageXOffset, line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(imageXOffset + border - line, hPixmap - border, 2*border, line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(imageXOffset + border - line ,  border - line, line,  hImage + 2*line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(wPixmap - border, border - line,   line,   2*border), 0xFF252525);
+
+                        pixmap->DrawRectangle(cRect(wPixmap - border, 2*border, border, hImage), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(imageXOffset + 2*border, hPixmap - border, wImage - imageXOffset, border), 0xFF252525);
+                        break;
+
+                     case EPGIMGFRAME_POLAROID:
+                        pixmap->DrawRectangle(cRect(imageXOffset, 0, wPixmap - imageXOffset, line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(imageXOffset, hPixmap - line, wPixmap - imageXOffset, line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(imageXOffset, line, line, hPixmap - 2*line), 0xFF252525);
+                        pixmap->DrawRectangle(cRect(wPixmap - line, line, line, hPixmap - 2*line), 0xFF252525);
+
+                        pixmap->DrawRectangle(cRect(imageXOffset + line, line, wPixmap - imageXOffset - 2*line, border - line), 0xFFDDDDDD);
+                        pixmap->DrawRectangle(cRect(imageXOffset + line, hPixmap - border, wPixmap - imageXOffset - 2*line, border - line), 0xFFDDDDDD);
+                        pixmap->DrawRectangle(cRect(imageXOffset + line, border, border - line, hImage), 0xFFDDDDDD);
+                        pixmap->DrawRectangle(cRect(wPixmap - border, border, border - line, hImage), 0xFFDDDDDD);
+                        break;
+
+                     default:
+                        break;
+                  }
+               }
+
+               imageLastXOffset = imageXOffset;
+               pixmap->DrawImage(cPoint(border + imageXOffset, border), *imgEPG[currentImage]->GetImage());
+               pixmap->SetLayer(LYR_TEXT);
+            }
          }
 
          epgimageTimer.Set(ElchiConfig.EpgImageDisplayTime * 1000);
@@ -524,11 +572,7 @@ void cEpgImage::Action(void)
          cStringList recImages;
 
          // init image variables
-         if (isempty(*currentRecordingPath))
-         {  // EPG image
-            //isyslog("skinelchiHD: cEpgImage::Action2 %u %s", maxImage, *currentFilename);
-         }
-         else
+         if (!isempty(*currentRecordingPath))
          {  // create sorted list of all recording images
             cReadDir dir(*currentRecordingPath);
             struct dirent *e;
@@ -551,20 +595,18 @@ void cEpgImage::Action(void)
          }
 
          // loop over all images
-         while (!isempty(*currentFilename) && maxImage < MAXEPGIMAGES && Running()) { // start conversion only if at least one image exists
+         while (!isempty(*currentFilename) && maxImage < MAXEPGIMAGES && Running())
+         {  // start conversion only if at least one image exists
             DSYSLOG2("skinelchiHD: cEpgImage::Action %s %u", *currentFilename, maxImage)
-            //isyslog("skinelchiHD: cEpgImage::Action3 %u %s", maxImage, *currentFilename);
+            imgEPG[maxImage] = new cOSDImage(currentFilename, false, wImage, hImage, border);
 
-            imgEPG[maxImage] = new cOSDImage(currentFilename, w, h);
-
-            if (imgEPG[maxImage] != NULL && imgEPG[maxImage]->GetImage())
-            {
+            {  // locking block
                cMutexLock mtxImagesLock(&mtxImages);
                maxImage++;
             }
 
             // init variables for next image
-            if (isempty(currentRecordingPath))
+            if (isempty(*currentRecordingPath))
             {  // EPG image
                if (!isempty(*channelID))
                   currentFilename = CheckForImage(cString::sprintf("%s/%s_%u_%u", ElchiConfig.GetEpgImageDir(), *currentChannelID, currentEventID, maxImage));
@@ -578,7 +620,7 @@ void cEpgImage::Action(void)
                   currentFilename = recImages[maxImage];
                }
                else
-                  currentFilename = cString();
+                  currentFilename = "";
             }
          }
       }

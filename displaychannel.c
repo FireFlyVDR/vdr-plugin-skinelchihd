@@ -293,7 +293,6 @@ void cSkinElchiHDDisplayChannel::DrawBackground()
       // EPG Time BG
       pmBG->DrawRectangle(cRect(xEvTime, yEvText, wEvTime, hEvents), Theme.Color(clrChannelEpgTimeBg));
       pmBG->DrawEllipse  (cRect(xEvTime, yBottom - lh2, lh2, lh2), clrTransparent, -3);
-      //isyslog("skinelchiHD Channel 5");
 
       // EPG Event BG
       pmBG->DrawRectangle(cRect(xTimeBar, yEvText, xRight - xTimeBar,  hEvents), Theme.Color(clrChannelEpgTitleBg));
@@ -467,22 +466,20 @@ void cSkinElchiHDDisplayChannel::SetChannel(const cChannel *Channel, int Channel
       if (ElchiConfig.showLogo)
       {
          pmBG->DrawRectangle(cRect(xLogo, yLogo, wLogo, hLogo), Theme.Color(clrChannelLogoBg));
-         if (NULL != Channel && NULL != Channel->Name())
+         pmLogo->Clear();
+         if (Channel && !isempty(Channel->Name()))
          {
-            cString filename;
-            filename = CheckLogoFile(Channel, ElchiConfig.GetLogoBaseDir());
-
-            pmBG->DrawRectangle(cRect(xLogo, yLogo, wLogo, hLogo), Theme.Color(clrChannelLogoBg));
-            if (isempty(filename)) {
+            cString filename = CheckLogoFile(Channel, ElchiConfig.GetLogoBaseDir());
+            if (isempty(*filename)) {
                if (ElchiConfig.LogoMessages) {
                   esyslog("skinElchiHD: no logo found for \"%s\" (%s) in %s", *cString(strreplace(strdup(Channel->Name()), '/', '~'), true), *Channel->GetChannelID().ToString(), ElchiConfig.GetLogoBaseDir());
                }
                pmLogo->SetLayer(LYR_HIDDEN);
             }
             else {
-               cOSDImage *imgLogo = new cOSDImage(filename, wLogo, hLogo, bLogo);
+               cOSDImage *imgLogo = new cOSDImage(*filename, true, wLogo, hLogo, bLogo);
                if (imgLogo && imgLogo->GetImage()) {
-                  pmLogo->DrawImage(cPoint(0, 0), *imgLogo->GetImage());
+                  pmLogo->DrawImage(cPoint((wLogo - imgLogo->Width())/2, (hLogo - imgLogo->Height())/2), *imgLogo->GetImage());
                   delete imgLogo;
                   if (ElchiConfig.LogoMessages)
                      isyslog("skinElchiHD: logo loaded %s", *filename);
