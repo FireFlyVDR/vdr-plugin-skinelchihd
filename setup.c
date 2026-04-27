@@ -13,46 +13,19 @@
 #include "common.h"
 #include "config.h"
 #include "setup.h"
+#define NUM_ELEMENTS(A) (sizeof(A) / sizeof(A[0]))
 
 extern const char *OSDSKIN;
 
 extern cSkinElchiHDConfig ElchiConfig;
 
-// --- cSkinElchiHDSetupGeneral ------------------------------------------------------
-class cSkinElchiHDSetupGeneral : public cOsdMenu
+// --- cSkinElchiHDSetup ------------------------------------------------------
+cSkinElchiHDSetup::cSkinElchiHDSetup(void)
 {
-private:
-   cSkinElchiHDConfig *tmpConfig;
-   int oldepgimagesize;
-   int oldshowRecErrors;
-   void Setup(void);
-   const char * EpgImageSizeItems[6];
-   const char * ResizeItems[3];
-
-   const char * RecInfoItems[3];
-   const char * VideoFormatItems[3];
-   const char * TimerCheckItems[4];
-   const char * ErrorWarningItems[3];
-   const char * MailIconItems[3];
-   const char * EpgDetails[3];
-   const char * EpgImageSearch[2];
-
-protected:
-   virtual eOSState ProcessKey(eKeys Key);
-
-public:
-   cSkinElchiHDSetupGeneral(cSkinElchiHDConfig *tmpElchiConfig);
-   virtual ~cSkinElchiHDSetupGeneral();
-};
-
-cSkinElchiHDSetupGeneral::cSkinElchiHDSetupGeneral(cSkinElchiHDConfig *TmpConfig)
-:cOsdMenu("", 33)
-{
-   SetTitle(cString::sprintf("%s - '%s' %s", trVDR("Setup"), "skinElchiHD", tr("General")));
-
-   tmpConfig = TmpConfig;
-   oldepgimagesize = tmpConfig->EpgImageSize;
-   oldshowRecErrors = tmpConfig->showRecErrors;
+   tmpElchiConfig = ElchiConfig;
+   oldepgimagesize = tmpElchiConfig.EpgImageSize;
+   oldshowRecErrors = tmpElchiConfig.showRecErrors;
+   oldshowLogo = tmpElchiConfig.showLogo;
 
    EpgImageSizeItems[0] = tr("don't show");
    EpgImageSizeItems[1] = tr("small");
@@ -61,111 +34,31 @@ cSkinElchiHDSetupGeneral::cSkinElchiHDSetupGeneral(cSkinElchiHDConfig *TmpConfig
    EpgImageSizeItems[4] = tr("extra large");
    EpgImageSizeItems[5] = tr("huge");
 
-   VideoFormatItems[0]  = trVDR("no");
+   EpgImageFrameItems[0] = tr("Frame");
+   EpgImageFrameItems[1] = tr("Shadow");
+   EpgImageFrameItems[2] = tr("raised");
+   EpgImageFrameItems[3] = tr("Polaroid-like");
+   EpgImageFrameItems[4] = tr("none");
+
+   VideoFormatItems[0]  = trVDR("none");
    VideoFormatItems[1]  = tr("format");
    VideoFormatItems[2]  = tr("size and format");
 
-   TimerCheckItems[0] = trVDR("no");
+   TimerCheckItems[0] = trVDR("none");
    TimerCheckItems[1] = tr("Next recording");
    TimerCheckItems[2] = tr("Timer-Conflict");
    TimerCheckItems[3] = tr("all");
 
-   ErrorWarningItems[0] = trVDR("no");
+   ErrorWarningItems[0] = trVDR("none");
    ErrorWarningItems[1] = tr("only uncut recordings");
    ErrorWarningItems[2] = tr("all recordings");
 
    EpgDetails[0]   = trVDR("EPG");
    EpgDetails[1]   = tr("EPG + Details");
-   EpgDetails[2]   = tr("EPG + Details + Genre");
+   EpgDetails[2]   = tr("EPG + Details + Genre and Parental Rating");
 
    EpgImageSearch[0] = tr("channel ID + event ID");
    EpgImageSearch[1] = tr("event ID only");
-
-   Setup();
-}
-
-cSkinElchiHDSetupGeneral::~cSkinElchiHDSetupGeneral()
-{
-}
-
-
-void cSkinElchiHDSetupGeneral::Setup(void)
-{
-   Add(new cMenuEditBoolItem(tr("scroll text"), &tmpConfig->useScrolling));
-   Add(new cMenuEditStraItem(tr("show timer and conflict in menu"), &tmpConfig->showTimer, 4, TimerCheckItems));
-   Add(new cMenuEditBoolItem(tr("show logo if recording is HD/UHD"), &tmpConfig->showRecHD));
-#if defined(APIVERSNUM) && APIVERSNUM >= 20506
-   Add(new cMenuEditStraItem(tr("show warning if recording has errors"), &tmpConfig->showRecErrors, 3, ErrorWarningItems));
-   if (tmpConfig->showRecErrors > 0) {
-      // TRANSLATORS: note the two leading spaces
-      Add(new cMenuEditIntItem(tr("  show warning only if recording errors are more than"), &tmpConfig->showRecNumErrors, 0, 10));
-   }
-#endif
-   Add(new cMenuEditStraItem(tr("show recording details"), &tmpConfig->showRecDetails, 3, EpgDetails));
-   Add(new cMenuEditStraItem(tr("show EPG details"), &tmpConfig->showEPGDetails, 3, EpgDetails));
-   Add(new cMenuEditStraItem(tr("show video format info (if available)"), &tmpConfig->showVideoInfo, 3, VideoFormatItems));
-   Add(new cMenuEditBoolItem(tr("use graphical progressbar"), &tmpConfig->GraphicalProgressbar));
-   Add(new cMenuEditStraItem(tr("EPG picture size"), &tmpConfig->EpgImageSize, 6, EpgImageSizeItems));
-   if (tmpConfig->EpgImageSize) {
-      // TRANSLATORS: note the two leading spaces
-      Add(new cMenuEditIntItem(tr("  duration of each EPG image [s]"), &tmpConfig->EpgImageDisplayTime, 2, 15));
-      // TRANSLATORS: note the two leading spaces
-      Add(new cMenuEditStraItem(tr("  search for EPG images with"), &tmpConfig->EpgImageEventIdOnly, 2, EpgImageSearch));
-   }
-   Add(new cMenuEditBoolItem(tr("show remote timers in EPG"), &tmpConfig->EpgShowRemoteTimers));
-}
-
-eOSState cSkinElchiHDSetupGeneral::ProcessKey(eKeys Key)
-{
-   eOSState state = cOsdMenu::ProcessKey(Key);
-
-   if (state == osUnknown) {
-      switch (Key) {
-         case kOk:
-         case kBack:
-               state = osBack;
-               break;
-         default: break;
-      }
-   }
-
-   if (oldepgimagesize != tmpConfig->EpgImageSize || oldshowRecErrors != tmpConfig->showRecErrors) {
-      oldepgimagesize = tmpConfig->EpgImageSize;
-      oldshowRecErrors = tmpConfig->showRecErrors;
-      int oldcurrent = Current();
-      Clear();
-      Setup();
-      SetCurrent(Get(oldcurrent));
-      Display();
-   }
-
-   return state;
-}
-
-// --- cSkinElchiHDSetupChannelDisplay ------------------------------------------------------
-class cSkinElchiHDSetupChannelDisplay : public cOsdMenu
-{
-private:
-   cSkinElchiHDConfig *tmpConfig;
-   void Setup(void);
-   const char *RecInfoItems[3];
-   const char *ShowLogoItems[3];
-   const char *LogoTypeItems[2];
-
-protected:
-   virtual eOSState ProcessKey(eKeys Key);
-
-public:
-   cSkinElchiHDSetupChannelDisplay(cSkinElchiHDConfig *TmpConfig);
-   virtual ~cSkinElchiHDSetupChannelDisplay();
-};
-
-cSkinElchiHDSetupChannelDisplay::cSkinElchiHDSetupChannelDisplay(cSkinElchiHDConfig *TmpConfig)
-:cOsdMenu("", 33)
-{
-   SetTitle(cString::sprintf("%s - '%s' %s", trVDR("Setup"), "skinElchiHD", tr("Channel Display")));
-
-   tmpConfig = TmpConfig;
 
    RecInfoItems[0] = trVDR("no");
    RecInfoItems[1] = tr("only when recording");
@@ -175,50 +68,8 @@ cSkinElchiHDSetupChannelDisplay::cSkinElchiHDSetupChannelDisplay(cSkinElchiHDCon
    ShowLogoItems[1] = tr("normal size");
    ShowLogoItems[2] = tr("large size");
 
-   LogoTypeItems[0] = "SVG";
-   LogoTypeItems[1] = "PNG";
-
-   Setup();
-}
-
-cSkinElchiHDSetupChannelDisplay::~cSkinElchiHDSetupChannelDisplay()
-{
-}
-
-void cSkinElchiHDSetupChannelDisplay::Setup(void)
-{
-   Add(new cMenuEditBoolItem(tr("show audio Info"), &tmpConfig->showAudioInfo));
-   Add(new cMenuEditStraItem(tr("show recording Info"), &tmpConfig->showRecInfo, 3, RecInfoItems));
-   Add(new cMenuEditStraItem(tr("show channel logos"), &tmpConfig->showLogo, 3, ShowLogoItems));
-#ifndef GRAPHICSMAGICK
-   Add(new cMenuEditStraItem(tr("search logos first as"), &tmpConfig->LogoSVGFirst, 2, LogoTypeItems));
-#endif
-   Add(new cMenuEditBoolItem(tr("show signal bars"), &tmpConfig->showSignalBars));
-   Add(new cMenuEditBoolItem(tr("show remote timers"), &tmpConfig->ShowRemoteTimers));
-   Add(new cMenuEditBoolItem(tr("write logo messages to syslog"), &tmpConfig->LogoMessages));
-}
-
-eOSState cSkinElchiHDSetupChannelDisplay::ProcessKey(eKeys Key)
-{
-   eOSState state = cOsdMenu::ProcessKey(Key);
-
-   if (state == osUnknown) {
-      switch (Key) {
-         case kOk:
-         case kBack:
-               state = osBack;
-               break;
-         default: break;
-      }
-   }
-   return state;
-}
-
-
-// --- cSkinElchiHDSetup ------------------------------------------------------
-cSkinElchiHDSetup::cSkinElchiHDSetup(void)
-{
-   tmpElchiConfig = ElchiConfig;
+   LogoTypeItems[0] = "SVG, PNG";
+   LogoTypeItems[1] = "PNG, SVG";
 
    Setup();
 }
@@ -229,29 +80,78 @@ cSkinElchiHDSetup::~cSkinElchiHDSetup()
 
 void cSkinElchiHDSetup::Setup(void)
 {
-   Add(new cOsdItem(tr("General"), osUser1));
-   Add(new cOsdItem(tr("Channel Display"), osUser2));
+   Add(new cOsdItem(*cString::sprintf("--- %s ---", tr("General")), osUnknown, false));
+   // general settings
+   Add(new cMenuEditBoolItem(tr("scroll text"), &tmpElchiConfig.useScrolling));
+   Add(new cMenuEditStraItem(tr("show timer and conflict in menu"), &tmpElchiConfig.showTimer, NUM_ELEMENTS(TimerCheckItems), TimerCheckItems));
+   Add(new cMenuEditBoolItem(tr("use graphical progressbar"), &tmpElchiConfig.GraphicalProgressbar));
+   Add(new cMenuEditBoolItem(tr("show remote timers in EPG"), &tmpElchiConfig.EpgShowRemoteTimers));
+
+   // Recordings
+   Add(new cOsdItem(*cString::sprintf("--- %s ---", trVDR("Recordings")), osUnknown, false));
+#if defined(APIVERSNUM) && APIVERSNUM >= 20506
+   Add(new cMenuEditStraItem(tr("show warning if recording has errors"), &tmpElchiConfig.showRecErrors, NUM_ELEMENTS(ErrorWarningItems), ErrorWarningItems));
+   if (tmpElchiConfig.showRecErrors > 0) {
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditIntItem(tr("  show warning only if recording errors are more than"), &tmpElchiConfig.showRecNumErrors, 0, 10));
+   }
+#endif
+   Add(new cMenuEditBoolItem(tr("show logo if recording is HD/UHD"), &tmpElchiConfig.showRecHD));
+
+   // Recordings and EPG
+   Add(new cOsdItem(*cString::sprintf("--- %s & %s ---", trVDR("Recordings"), trVDR("EPG")), osUnknown, false));
+   Add(new cMenuEditStraItem(tr("EPG picture size"), &tmpElchiConfig.EpgImageSize, NUM_ELEMENTS(EpgImageSizeItems), EpgImageSizeItems));
+   if (tmpElchiConfig.EpgImageSize) {
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditIntItem(tr("  duration of each EPG image [s]"), &tmpElchiConfig.EpgImageDisplayTime, 1, 15));
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditStraItem(tr("  search for EPG images with"), &tmpElchiConfig.EpgImageEventIdOnly, NUM_ELEMENTS(EpgImageSearch), EpgImageSearch));
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditStraItem(tr("  EPG picture frame"), &tmpElchiConfig.EpgImageFrame, NUM_ELEMENTS(EpgImageFrameItems), EpgImageFrameItems));
+   }
+   Add(new cMenuEditStraItem(tr("show recording details"), &tmpElchiConfig.showRecDetails, NUM_ELEMENTS(EpgDetails), EpgDetails));
+   Add(new cMenuEditStraItem(tr("show EPG details"), &tmpElchiConfig.showEPGDetails, NUM_ELEMENTS(EpgDetails), EpgDetails));
+   Add(new cMenuEditStraItem(tr("show video format info (if available)"), &tmpElchiConfig.showVideoInfo, NUM_ELEMENTS(VideoFormatItems), VideoFormatItems));
+
+   // Channel Display
+   Add(new cOsdItem(*cString::sprintf("--- %s ---", tr("Channel Display")), osUnknown, false));
+   Add(new cMenuEditStraItem(tr("show channel logos"), &tmpElchiConfig.showLogo, NUM_ELEMENTS(ShowLogoItems), ShowLogoItems));
+   if (tmpElchiConfig.showLogo > 0) {
+#ifndef GRAPHICSMAGICK
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditStraItem(tr("  channel logo search sequence"), &tmpElchiConfig.LogoSVGFirst, NUM_ELEMENTS(LogoTypeItems), LogoTypeItems));
+#endif
+      // TRANSLATORS: note the two leading spaces
+      Add(new cMenuEditBoolItem(tr("  write logo messages to syslog"), &tmpElchiConfig.LogoMessages));
+   }
+   Add(new cMenuEditBoolItem(tr("show signal bars"), &tmpElchiConfig.showSignalBars));
+   Add(new cMenuEditBoolItem(tr("show audio Info"), &tmpElchiConfig.showAudioInfo));
+   Add(new cMenuEditStraItem(tr("show recording Info"), &tmpElchiConfig.showRecInfo, NUM_ELEMENTS(RecInfoItems), RecInfoItems));
+   Add(new cMenuEditBoolItem(tr("show remote timers"), &tmpElchiConfig.ShowRemoteTimers));
 }
 
 eOSState cSkinElchiHDSetup::ProcessKey(eKeys Key)
 {
-   bool hadSubMenu = HasSubMenu();
    eOSState state = cOsdMenu::ProcessKey(Key);
 
-   if (hadSubMenu && !HasSubMenu() && Key == kOk)
-      Store();
-
-   switch (state) {
-      case osUser1:
-         AddSubMenu(new cSkinElchiHDSetupGeneral(&tmpElchiConfig));
-         state=osContinue;
-         break;
-      case osUser2:
-         AddSubMenu(new cSkinElchiHDSetupChannelDisplay(&tmpElchiConfig));
-         state=osContinue;
-         break;
-      default:
-         break;
+   if (state == osUnknown) {
+      if (Key == kOk) {
+         Store();
+         state = osBack;
+      }
+   }
+   if (state != osBack && (oldepgimagesize != tmpElchiConfig.EpgImageSize
+                        || oldshowRecErrors != tmpElchiConfig.showRecErrors
+                        || oldshowLogo != tmpElchiConfig.showLogo))
+   {
+      oldepgimagesize = tmpElchiConfig.EpgImageSize;
+      oldshowRecErrors = tmpElchiConfig.showRecErrors;
+      oldshowLogo = tmpElchiConfig.showLogo;
+      int oldcurrent = Current();
+      Clear();
+      Setup();
+      SetCurrent(Get(oldcurrent));
+      Display();
    }
    return state;
 }
@@ -260,31 +160,36 @@ void cSkinElchiHDSetup::Store(void)
 {
    ElchiConfig = tmpElchiConfig;
 
-   // general values
+   // general settings
    SetupStore("useScrolling", ElchiConfig.useScrolling);
    SetupStore("showTimer", ElchiConfig.showTimer);
-   SetupStore("showRecHD", ElchiConfig.showRecHD);
+   SetupStore("GraphicalProgressbar", ElchiConfig.GraphicalProgressbar);
+   SetupStore("EpgShowRemoteTimers", ElchiConfig.EpgShowRemoteTimers);
+
+   // Recordings
 #if defined(APIVERSNUM) && APIVERSNUM >= 20506
    SetupStore("showRecErrors", ElchiConfig.showRecErrors);
    SetupStore("showRecNumErrors", ElchiConfig.showRecNumErrors);
 #endif
-   SetupStore("showRecDetails", ElchiConfig.showRecDetails);
-   SetupStore("showEPGDetails", ElchiConfig.showEPGDetails);
-   SetupStore("showVideoInfo", ElchiConfig.showVideoInfo);
-   SetupStore("GraphicalProgressbar", ElchiConfig.GraphicalProgressbar);
-   SetupStore("showIcons");
+   SetupStore("showRecHD", ElchiConfig.showRecHD);
+
+   // Recordings and EPG
    SetupStore("EpgImageSize", ElchiConfig.EpgImageSize);
    SetupStore("EpgImageDisplayTime", ElchiConfig.EpgImageDisplayTime);
    SetupStore("EpgImageEventIdOnly", ElchiConfig.EpgImageEventIdOnly);
-   SetupStore("EpgShowRemoteTimers", ElchiConfig.EpgShowRemoteTimers);
+   SetupStore("EpgImageFrame", ElchiConfig.EpgImageFrame);
+   SetupStore("showRecDetails", ElchiConfig.showRecDetails);
+   SetupStore("showEPGDetails", ElchiConfig.showEPGDetails);
+   SetupStore("showVideoInfo", ElchiConfig.showVideoInfo);
+   SetupStore("showIcons");   // remove entry
 
-   // channel Display values
-   SetupStore("showAudioInfo", ElchiConfig.showAudioInfo);
-   SetupStore("showRecInfo", ElchiConfig.showRecInfo);
+   // Channel Display
    SetupStore("showLogo", ElchiConfig.showLogo);
    SetupStore("LogoSVGFirst", ElchiConfig.LogoSVGFirst);
-   SetupStore("showSignalBars", ElchiConfig.showSignalBars);
+   SetupStore("LogoSearchNameFirst"); // remove entry
    SetupStore("LogoMessages", ElchiConfig.LogoMessages);
-   SetupStore("LogoSearchNameFirst"); // remove setting
+   SetupStore("showSignalBars", ElchiConfig.showSignalBars);
+   SetupStore("showAudioInfo", ElchiConfig.showAudioInfo);
+   SetupStore("showRecInfo", ElchiConfig.showRecInfo);
    SetupStore("ShowRemoteTimers", ElchiConfig.ShowRemoteTimers);
 }

@@ -34,28 +34,33 @@ public:
    void SetEpgImageDir(const char *dir);
    const char *GetEpgImageDir(void) { return *epgimageDir; }
 
-   // general
+   // general settings
    int useScrolling;
    int showTimer;
-   int showRecHD;
+   int GraphicalProgressbar;
+   int EpgShowRemoteTimers;
+
+   // Recordings
    int showRecErrors;
    int showRecNumErrors;
-   int showRecDetails;
-   int showEPGDetails;
-   int showVideoInfo;
-   int GraphicalProgressbar;
+   int showRecHD;
+
+   // Recordings and EPG
    int EpgImageSize;
    int EpgImageDisplayTime;
    int EpgImageEventIdOnly;
    int EpgImageFrame;
-   int EpgShowRemoteTimers;
+   int showRecDetails;
+   int showEPGDetails;
+   int showVideoInfo;
 
-   int showAudioInfo;
-   int showRecInfo;
+   // Channel Display
    int showLogo;
    int LogoSVGFirst;
-   int showSignalBars;
    int LogoMessages;
+   int showSignalBars;
+   int showAudioInfo;
+   int showRecInfo;
    int ShowRemoteTimers;
 };
 

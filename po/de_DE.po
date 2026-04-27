@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VDR 2.4.0\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-01-05 13:13+0100\n"
+"POT-Creation-Date: 2026-04-26 12:29+0200\n"
 "PO-Revision-Date: 2007-11-04 15:38+0100\n"
 "Last-Translator: Christoph Haubrich <see README>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -64,9 +64,6 @@ msgstr " Timer-Konflikte! "
 msgid "Next recording"
 msgstr "Nächste Aufzeichnung"
 
-msgid "General"
-msgstr "Allgemeines"
-
 msgid "don't show"
 msgstr "nicht anzeigen"
 
@@ -84,6 +81,21 @@ msgstr "sehr groß"
 
 msgid "huge"
 msgstr "riesig"
+
+msgid "Frame"
+msgstr "Rahmen"
+
+msgid "Shadow"
+msgstr "Schatten"
+
+msgid "raised"
+msgstr "erhoben"
+
+msgid "Polaroid-like"
+msgstr "Polaroid-ähnlich"
+
+msgid "none"
+msgstr "keiner"
 
 msgid "size and format"
 msgstr "Größe und Format"
@@ -103,59 +115,14 @@ msgstr "alle Aufnahmen"
 msgid "EPG + Details"
 msgstr "EPG + Details"
 
-msgid "EPG + Details + Genre"
-msgstr "EPG + Details + Genre"
+msgid "EPG + Details + Genre and Parental Rating"
+msgstr "EPG + Details + Genre und Altersfreigabe"
 
 msgid "channel ID + event ID"
 msgstr "Kanal-ID + Event-ID"
 
 msgid "event ID only"
 msgstr "nur Event ID"
-
-msgid "scroll text"
-msgstr "Laufschrift"
-
-msgid "show timer and conflict in menu"
-msgstr "Timer und Konflikte im Menü anzeigen"
-
-msgid "show logo if recording is HD/UHD"
-msgstr "HD/UHD-Logo vor Aufnahmen anzeigen"
-
-msgid "show warning if recording has errors"
-msgstr "Zeige Warnsymbol bei fehlerhaften Aufnahmen"
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  show warning only if recording errors are more than"
-msgstr "  Zeige Warnung bei mehr Fehler als"
-
-msgid "show recording details"
-msgstr "Aufnahmedetails anzeigen"
-
-msgid "show EPG details"
-msgstr "EPG-Details anzeigen"
-
-msgid "show video format info (if available)"
-msgstr "Video Format Info anzeigen (wenn möglich)"
-
-msgid "use graphical progressbar"
-msgstr "graph. Fortschrittsbalken anzeigen"
-
-msgid "EPG picture size"
-msgstr "EPG Bildgröße"
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  duration of each EPG image [s]"
-msgstr "  Zeit je Bild [s]"
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  search for EPG images with"
-msgstr "  suche nach EPG Bildern mit"
-
-msgid "show remote timers in EPG"
-msgstr "Remote Timer im EPG anzeigen"
-
-msgid "Channel Display"
-msgstr "Kanal-Anzeige"
 
 msgid "only when recording"
 msgstr "nur während Aufnahme"
@@ -169,26 +136,80 @@ msgstr "normale Größe"
 msgid "large size"
 msgstr "vergrößert"
 
+msgid "General"
+msgstr "Allgemeines"
+
+msgid "scroll text"
+msgstr "Laufschrift"
+
+msgid "show timer and conflict in menu"
+msgstr "Timer und Konflikte im Menü anzeigen"
+
+msgid "use graphical progressbar"
+msgstr "graph. Fortschrittsbalken anzeigen"
+
+msgid "show remote timers in EPG"
+msgstr "Remote Timer im EPG anzeigen"
+
+msgid "show warning if recording has errors"
+msgstr "Zeige Warnsymbol bei fehlerhaften Aufnahmen"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  show warning only if recording errors are more than"
+msgstr "  Zeige Warnung bei mehr Fehler als"
+
+msgid "show logo if recording is HD/UHD"
+msgstr "HD/UHD-Logo vor Aufnahmen anzeigen"
+
+msgid "EPG picture size"
+msgstr "EPG Bildgröße"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  duration of each EPG image [s]"
+msgstr "  Zeit je Bild [s]"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  search for EPG images with"
+msgstr "  suche nach EPG Bildern mit"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  EPG picture frame"
+msgstr "  Rahmen für EPG-Bilder"
+
+msgid "show recording details"
+msgstr "Aufnahmedetails anzeigen"
+
+msgid "show EPG details"
+msgstr "EPG-Details anzeigen"
+
+msgid "show video format info (if available)"
+msgstr "Video Format Info anzeigen (wenn möglich)"
+
+msgid "Channel Display"
+msgstr "Kanal-Anzeige"
+
+msgid "show channel logos"
+msgstr "Senderlogos anzeigen"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  channel logo search sequence"
+msgstr "  Suchreihenfolge Senderlogos"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  write logo messages to syslog"
+msgstr "  Logomeldungen in Syslog schreiben"
+
+msgid "show signal bars"
+msgstr "Signalstärke anzeigen"
+
 msgid "show audio Info"
 msgstr "Audio-Info anzeigen"
 
 msgid "show recording Info"
 msgstr "Aufnahme-Info anzeigen"
 
-msgid "show channel logos"
-msgstr "Kanal-Logos anzeigen"
-
-msgid "search logos first as"
-msgstr "suche Logo zuerst als"
-
-msgid "show signal bars"
-msgstr "Signalstärke anzeigen"
-
 msgid "show remote timers"
 msgstr "Remote Timer anzeigen"
-
-msgid "write logo messages to syslog"
-msgstr "Logomeldungen in Syslog schreiben"
 
 msgid "ElchiHD skin"
 msgstr "ElchiHD Oberfläche"
