@@ -1424,7 +1424,7 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y + scrlh - 1)/scrlh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, (y4 - y)/scrlh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1792,7 +1792,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y + scrlh - 1)/scrlh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, (y4 - y)/scrlh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
