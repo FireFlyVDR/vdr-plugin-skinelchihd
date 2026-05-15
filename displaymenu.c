@@ -497,13 +497,13 @@ void cSkinElchiHDDisplayMenu::DrawTitle(bool Force)
                cString titleline = cString::sprintf("%s - %s %d%% (%.1f GB - %d:%02d %s)",
                                    *title, trVDR("Disk"), cVideoDiskUsage::UsedPercent(), cVideoDiskUsage::FreeMB()/1024.0,
                                    cVideoDiskUsage::FreeMinutes()/60, cVideoDiskUsage::FreeMinutes()%60, trVDR("free"));
-               spmTitle->SetText(titleline, cFont::GetFont(fontSml));
+               spmTitle->SetText(titleline, cFont::GetFont(fontOsd));
             }
             break;
          }
       default:
          if (Force)
-            spmTitle->SetText(title, cFont::GetFont(fontSml));
+            spmTitle->SetText(title, cFont::GetFont(fontOsd));
          break;
    }
 }
@@ -1882,9 +1882,10 @@ void cSkinElchiHDDisplayMenu::Flush(void)
    const cFont *font = cFont::GetFont(fontOsd);
 
    cString date = DayDateTime();
-   if (isempty(lastDate) || strcmp(*date, *lastDate)) {
-      pmMenu->DrawRectangle(cRect(x6 - font->Width(lastDate), y0, font->Width(lastDate), lh), clrTransparent);
-      pmMenu->DrawText(cPoint(x6 - font->Width(*date), y0), *date, Theme.Color(clrMenuDate), clrTransparent, font);
+   if (isempty(*lastDate) || strcmp(*date, *lastDate)) {
+      const cFont *smallFont = cFont::GetFont(fontSml);
+      pmMenu->DrawRectangle(cRect(x6 - smallFont->Width(lastDate), y0, smallFont->Width(lastDate), lh), clrTransparent);
+      pmMenu->DrawText(cPoint(x6 - smallFont->Width(*date), y0), *date, Theme.Color(clrMenuDate), clrTransparent, smallFont);
       lastDate = date;
    }
 
