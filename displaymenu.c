@@ -1924,10 +1924,11 @@ void cSkinElchiHDDisplayMenu::Flush(void)
          volumechange = newVolumechange;
 
          LOCK_PIXMAPS;
-         int wVolumeBar = (x5 - lh) * volume / 255;
-
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, y5 + lh/4 , wVolumeBar, lh/2));
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBar, y5 + lh/4 , (x5 - lh) - wVolumeBar, lh/2));
+         int lh4 = lh2 / 2;
+         int wVolumeBar = x5 - lh;
+         int wVolumeBarCurrent = wVolumeBar * volume / 255;
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, y5 + lh4 , wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, y5 + lh4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
          showVolume = true;
          volumeTimer.Set(1000);

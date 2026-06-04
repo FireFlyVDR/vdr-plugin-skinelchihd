@@ -845,9 +845,11 @@ void cSkinElchiHDDisplayChannel::Flush(void)
 
       // draw volume bar and set timeout
       pmMessageBG->Fill(Theme.Color(clrBackground));
-      int wVolumeBar = (pmMessageBG->DrawPort().Width() - xChName + xLeft - lh) * volume / 255;
-      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarUpper), cRect(xChName + lh2 - xLeft, lh/4, wVolumeBar, lh2));
-      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarLower), cRect(xChName + lh2 - xLeft + wVolumeBar, lh/4, (pmMessageBG->DrawPort().Width() - xChName + xLeft - lh) - wVolumeBar, lh2));
+      int lh4 = lh2 / 2;
+      int wVolumeBar = xRight - lh2 - xChName;
+      int wVolumeBarCurrent = wVolumeBar * volume / 255;
+      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarUpper), cRect(xChName - xLeft, lh4, wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarLower), cRect(xChName - xLeft + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
       if (withInfo) {
          if (ElchiConfig.showLogo) {

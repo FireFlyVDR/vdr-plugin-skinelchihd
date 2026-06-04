@@ -514,8 +514,6 @@ void cSkinElchiHDDisplayReplay::Flush(void)
    newVolumechange = ElchiStatus->GetVolumeChange(&volume);
    if (volumechange != newVolumechange) {
       volumechange = newVolumechange;
-      int w = x9 - 3*lh2;
-      int y = lh4;
 
       if (!showVolume) {
          showVolume = true;
@@ -527,9 +525,10 @@ void cSkinElchiHDDisplayReplay::Flush(void)
       }
 
       SetScrollTitle(cString::sprintf("%s %d%%", trVDR("Volume "), 100*volume / 255));
-      int p = w * volume / 255;
-      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarUpper), cRect(lh2, y, p, lh - 2*lh4));
-      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarLower), cRect(lh2 + p, y, w - p, lh - 2*lh4));
+      int wVolumeBar = x9 - 3*lh2;
+      int wVolumeBarCurrent = wVolumeBar * volume / 255;
+      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarUpper), cRect(lh2, lh4, wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
       changed = true;
       volumeTimer.Set(1500);

@@ -67,16 +67,12 @@ void cSkinElchiHDDisplayVolume::SetVolume(int CurrentVolume, int TotalVolume, bo
    int xVolume = font->Width(trVDR("Volume ")) + lh2;
 
    if (Mute) {
-      if (isMuted != 1){
+      if (isMuted != 1) {
          currentVolume = 0;
          changed = true;
-         cString Prompt = cString::sprintf("%3d", CurrentVolume * 100 / TotalVolume);
-         int l = font->Width(Prompt) + lh2;
-
+         cString prompt = cString::sprintf("%3d%%", CurrentVolume * 100 / TotalVolume);
          pmBG->Clear();
-         pmBG->DrawText(cPoint(lh2 + 3, lh + 1), Prompt, Theme.Color(clrBackground), clrTransparent, font);
-         pmBG->DrawText(cPoint(lh2, lh - 2), Prompt, Theme.Color(clrVolumePrompt), clrTransparent, font);
-         pmBG->DrawBitmap(cPoint(l + 3, lh + (lh - elchiSymbols.Height(SYM_MUTE)) / 2), elchiSymbols.Get(SYM_MUTE, 0, 0));
+         pmBG->DrawBitmap(cPoint(0, lh), elchiSymbols.Get(SYM_MUTE, 0, 0));
          isMuted = 1;
       }
    }
@@ -90,21 +86,24 @@ void cSkinElchiHDDisplayVolume::SetVolume(int CurrentVolume, int TotalVolume, bo
          pmBG->DrawEllipse(cRect(0, lh, lh2, lh), clrBG, 7);
          pmBG->DrawEllipse(cRect(w - lh2, lh, lh2, lh), clrBG, 5);
 
-         const cString Prompt = trVDR("Volume "); 
-         pmBG->DrawText(cPoint(lh2 + 3, 1), Prompt, Theme.Color(clrBackground), clrTransparent, font);
-         pmBG->DrawText(cPoint(lh2, -2), Prompt, Theme.Color(clrVolumePrompt), clrTransparent, font);
+         const cString prompt = trVDR("Volume ");
+         pmBG->DrawText(cPoint(lh2 + 3, 1), prompt, Theme.Color(clrBackground), clrTransparent, font);
+         pmBG->DrawText(cPoint(lh2, -2), prompt, Theme.Color(clrVolumePrompt), clrTransparent, font);
          pmBG->DrawBitmap(cPoint(xVolume + 3, (lh - elchiSymbols.Height(SYM_VOLUME)) / 2), elchiSymbols.Get(SYM_VOLUME, Theme.Color(clrVolumeSymbolVolumeFg)));
 
          isMuted = 0;
       }
-      if (currentVolume != CurrentVolume){
-         const cString Level = cString::sprintf("%3d", CurrentVolume * 100 / TotalVolume);
+      if (currentVolume != CurrentVolume) {
+         const cString Level = cString::sprintf("%3d%%", CurrentVolume * 100 / TotalVolume);
          pmBG->DrawRectangle(cRect(xVolume + elchiSymbols.Width(SYM_VOLUME) + lh2, 0, 3 + font->Width("888"), lh), clrTransparent);
          pmBG->DrawText(cPoint(xVolume + elchiSymbols.Width(SYM_VOLUME) + lh2 + 3, 1), Level, Theme.Color(clrBackground), clrTransparent, font);
          pmBG->DrawText(cPoint(xVolume + elchiSymbols.Width(SYM_VOLUME) + lh2, -2), Level, Theme.Color(clrVolumePrompt), clrTransparent, font);
 
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, lh + lh/4 , (w - lh) * CurrentVolume / TotalVolume, lh/2));
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + (w - lh) * CurrentVolume / TotalVolume, lh + lh/4 , w - lh - (w - lh) * CurrentVolume / TotalVolume, lh/2));
+         int lh4 = lh2 / 2;
+         int wVolumeBar = w - lh;
+         int wVolumeBarCurrent = wVolumeBar * CurrentVolume / TotalVolume;
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, lh + lh4 , wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, lh + lh/4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
          currentVolume = CurrentVolume;
          changed = true;
