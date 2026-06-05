@@ -18,6 +18,7 @@ enum eSymbols
    SYM_AR_43,
    SYM_AR_HD,
    SYM_AR_UHD,
+   SYM_AR_PES,
    SYM_ARROW_TURN,
    SYM_ARROW_TURN_REMOTE,
    SYM_CLOCK,

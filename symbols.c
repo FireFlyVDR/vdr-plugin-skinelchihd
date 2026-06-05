@@ -34,6 +34,11 @@
 #include "symbols/arUHD_720.xpm"
 #include "symbols/arUHD_576.xpm"
 
+#include "symbols/arPES_2160.xpm"
+#include "symbols/arPES_1080.xpm"
+#include "symbols/arPES_720.xpm"
+#include "symbols/arPES_576.xpm"
+
 #include "symbols/arrow_turn_2160.xpm"
 #include "symbols/arrow_turn_1080.xpm"
 #include "symbols/arrow_turn_720.xpm"
@@ -200,6 +205,11 @@ static cBitmap bmArUHD_2160(arUHD_2160);
 static cBitmap bmArUHD_1080(arUHD_1080);
 static cBitmap bmArUHD_720(arUHD_720);
 static cBitmap bmArUHD_576(arUHD_576);
+
+static cBitmap bmArPES_2160(arPES_2160);
+static cBitmap bmArPES_1080(arPES_1080);
+static cBitmap bmArPES_720(arPES_720);
+static cBitmap bmArPES_576(arPES_576);
 
 static cBitmap bmArrowTurn_2160(arrow_turn_2160);
 static cBitmap bmArrowTurn_1080(arrow_turn_1080);
@@ -403,6 +413,7 @@ void cSymbolCache::Refresh(int newHeight)
          cache[SYM_AR_43]             = &bmAr43_2160;
          cache[SYM_AR_HD]             = &bmArHD_2160;
          cache[SYM_AR_UHD]            = &bmArUHD_2160;
+         cache[SYM_AR_PES]            = &bmArPES_2160;
          cache[SYM_ARROW_TURN]        = &bmArrowTurn_2160;
          cache[SYM_ARROW_TURN_REMOTE] = &bmArrowTurnRemote_2160;
          cache[SYM_CLOCK]             = &bmClock_2160;
@@ -427,6 +438,7 @@ void cSymbolCache::Refresh(int newHeight)
          cache[SYM_AR_169]            = &bmAr169_1080;
          cache[SYM_AR_HD]             = &bmArHD_1080;
          cache[SYM_AR_UHD]            = &bmArUHD_1080;
+         cache[SYM_AR_PES]            = &bmArPES_1080;
          cache[SYM_ARROW_TURN]        = &bmArrowTurn_1080;
          cache[SYM_ARROW_TURN_REMOTE] = &bmArrowTurnRemote_1080;
          cache[SYM_CLOCK]             = &bmClock_1080;
@@ -451,6 +463,7 @@ void cSymbolCache::Refresh(int newHeight)
          cache[SYM_AR_169]            = &bmAr169_720;
          cache[SYM_AR_HD]             = &bmArHD_720;
          cache[SYM_AR_UHD]            = &bmArUHD_720;
+         cache[SYM_AR_PES]            = &bmArPES_720;
          cache[SYM_ARROW_TURN]        = &bmArrowTurn_720;
          cache[SYM_ARROW_TURN_REMOTE] = &bmArrowTurnRemote_720;
          cache[SYM_CLOCK]             = &bmClock_720;
@@ -475,6 +488,7 @@ void cSymbolCache::Refresh(int newHeight)
          cache[SYM_AR_169]            = &bmAr169_576;
          cache[SYM_AR_HD]             = &bmArHD_576;
          cache[SYM_AR_UHD]            = &bmArUHD_576;
+         cache[SYM_AR_PES]            = &bmArPES_576;
          cache[SYM_ARROW_TURN]        = &bmArrowTurn_576;
          cache[SYM_ARROW_TURN_REMOTE] = &bmArrowTurnRemote_576;
          cache[SYM_CLOCK]             = &bmClock_576;
@@ -573,7 +587,8 @@ cBitmap &cSymbolCache::Get(eSymbols symbol, tColor clrSymbol, tColor clrBackgrou
    cBitmap *bmpSymbol = new cBitmap(cache[symbol]->Width(), cache[symbol]->Height(), 8);
    *bmpSymbol = *cache[symbol];
 
-   // adapt palette if at least one clr is specified, e.g. don't touch palette for images like mute or signal
+   // adapt palette of grayscale symbols if at least one clr is specified
+   // but don't touch palette for multicolor images like mute or signal
    if (clrSymbol || clrBackground)
    {
       cPalette palSymbol(8);

@@ -1142,26 +1142,31 @@ bool cSkinElchiHDDisplayMenu::SetItemRecording(const cRecording *Recording, int 
       }
       else { // recording
          eSymbols ARSymbol = SYM_MAX_COUNT;
-         if (ElchiConfig.showRecHD && Recording->Info()) {
-#if defined(APIVERSNUM) && APIVERSNUM >= 20605
-            uint16_t frameHeight = Recording->Info()->FrameHeight();
-            if (frameHeight > 0 ) {
-               if (frameHeight >= 2160) ARSymbol = SYM_AR_UHD;
-               else if (frameHeight >= 720) ARSymbol = SYM_AR_HD;
+         if (ElchiConfig.showRecHD) {
+            if (Recording->IsPesRecording()) {
+               ARSymbol = SYM_AR_PES;
             }
-            else
+            else if(Recording->Info()) {
+#if defined(APIVERSNUM) && APIVERSNUM >= 20605
+               uint16_t frameHeight = Recording->Info()->FrameHeight();
+               if (frameHeight > 0 ) {
+                  if (frameHeight >= 2160) ARSymbol = SYM_AR_UHD;
+                  else if (frameHeight >= 720) ARSymbol = SYM_AR_HD;
+               }
+               else
 #endif
-            {
-               // find radio and H.264/H.265 streams - detection FAILED: RTL/SAT1 etc. do not send a video component :-(
-               if (Recording->Info()->Components()) {
-                  const cComponents *Components = Recording->Info()->Components();
-                  int i = -1;
-                  while (++i < Components->NumComponents() && ARSymbol == SYM_MAX_COUNT) {
-                     const tComponent *p = Components->Component(i);
-                     switch (p->stream) {
-                        case sc_video_H264_AVC:  ARSymbol = SYM_AR_HD;  break;
-                        case sc_video_H265_HEVC: ARSymbol = SYM_AR_UHD; break;
-                        default:                 break;
+               {
+                  // find radio and H.264/H.265 streams - detection FAILED: RTL/SAT1 etc. do not send a video component :-(
+                  if (Recording->Info()->Components()) {
+                     const cComponents *Components = Recording->Info()->Components();
+                     int i = -1;
+                     while (++i < Components->NumComponents() && ARSymbol == SYM_MAX_COUNT) {
+                        const tComponent *p = Components->Component(i);
+                        switch (p->stream) {
+                           case sc_video_H264_AVC:  ARSymbol = SYM_AR_HD;  break;
+                           case sc_video_H265_HEVC: ARSymbol = SYM_AR_UHD; break;
+                           default:                 break;
+                        }
                      }
                   }
                }
