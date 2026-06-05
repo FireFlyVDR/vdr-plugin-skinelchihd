@@ -29,6 +29,7 @@ private:
    void SetItemBackground(int Index, bool Current, bool Selectable, int xScrollArea);
    int scrollTotalLines, scrollShownLines, scrollOffsetLines, scrollbarTop, scrollbarHeight;
    bool SetItemEventBase(const cEvent *Event, int Index, bool Current, bool Selectable, const cChannel *Channel, bool WithDate, eTimerMatch TimerMatch, bool TimerActive, bool IsRecording, bool TimerLocal);
+   cString GetComponentsString(const cComponents *Components);
 
    bool showMessage, showVolume, timersDisplayed;
    cTimeMs volumeTimer;

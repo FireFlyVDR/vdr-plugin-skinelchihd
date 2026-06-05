@@ -1230,6 +1230,75 @@ void cSkinElchiHDDisplayMenu::SetScrollbar(int TotalLines, int OffsetLines)
 }
 
 
+cString cSkinElchiHDDisplayMenu::GetComponentsString(const cComponents *Components)
+{
+   cString comptext;
+   cString video;
+   cString audio;
+   cString audio_type;
+   cString subtitle;
+
+   for (int i = 0; i < Components->NumComponents(); i++) {
+      const tComponent *comp = Components->Component(i);
+      switch (comp->stream) {
+         case sc_video_MPEG2:
+            video = isempty(comp->description) ? "MPEG2"      : *cString::sprintf("%s (MPEG2)", comp->description);
+            break;
+         case sc_video_H264_AVC:
+            video = isempty(comp->description) ? "H.264/AVC"  : *cString::sprintf("%s (H.264/AVC)", comp->description);
+            break;
+         case sc_video_H265_HEVC:  //might be not always correct because stream_content_ext (must be 0x0) is not available in tComponent
+            video = isempty(comp->description) ? "H.265/HEVC" : *cString::sprintf("%s (H.265/HEVC)", comp->description);
+            break;
+         case sc_audio_MP2:
+         case sc_audio_AC3:
+         case sc_audio_HEAAC:
+
+            switch (comp->stream) {
+               case sc_audio_MP2:
+                  // workaround for wrongfully used stream type X 02 05 for AC3
+                  audio_type = comp->type == 5 ? "AC3" : "MP2";
+                  break;
+               case sc_audio_AC3:
+                  audio_type = "AC3"; break;
+               case sc_audio_HEAAC:
+                  audio_type = "HE-AAC"; break;
+            }
+
+            if (!isempty(*audio))
+               audio.Append(", ");
+
+            if (!isempty(comp->description) && !isempty(comp->language))
+            {
+               audio.Append(cString::sprintf("%s (%s, %s)", comp->description, *audio_type, comp->language));
+            }
+            else if (!isempty(comp->language))
+                  audio.Append((const char *)cString::sprintf("%s (%s)", comp->language, *audio_type));
+               else
+                  audio.Append((const char *)audio_type);
+             break;
+         case sc_subtitle:
+            if (!isempty(*subtitle))
+               subtitle.Append(", ");
+
+            if (!isempty(comp->description) && !isempty(comp->language))
+               subtitle.Append(cString::sprintf("%s (%s)", comp->description, comp->language));
+            else if (!isempty(comp->language))
+               subtitle.Append(comp->language);
+            break;
+      }
+   }
+   if (!isempty(*video))
+      comptext.Append(cString::sprintf("\n%s: %s", tr("Video"), *video));
+   if (!isempty(*audio))
+      comptext.Append(cString::sprintf("\n%s: %s", tr("Audio"), *audio));
+   if (!isempty(*subtitle))
+      comptext.Append(cString::sprintf("\n%s: %s", tr("Subtitle"), *subtitle));
+
+   return comptext;
+}
+
+
 void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
 {  ///< Sets the Event that shall be displayed, using the entire central area
    ///< of the menu. The Event's 'description' shall be displayed using a
@@ -1336,82 +1405,9 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
    if (ElchiConfig.showEPGDetails > 0) {
       text.Append(cString::sprintf("\n%s: %d:%02d", tr("Duration"), (Event->Duration()/60)/60, ((Event->Duration()/60) % 60)));
 
-      const cComponents *Components = Event->Components();
-      if (Components) {
-         cString audio = cString();
-         cString audio_type = cString();
-
-         cString subtitle = cString();
-         for (int i = 0; i < Components->NumComponents(); i++) {
-            const tComponent *comp = Components->Component(i);
-            switch (comp->stream) {
-               case sc_video_MPEG2:
-                  if (isempty(comp->description))
-                     text.Append(cString::sprintf("\n%s: MPEG2", tr("Video")));
-                  else
-                     text.Append(cString::sprintf("\n%s: %s (MPEG2)", tr("Video"), comp->description));
-                  break;
-               case sc_video_H264_AVC:
-                  if (isempty(comp->description))
-                     text.Append(cString::sprintf("\n%s: H.264", tr("Video")));
-                  else
-                     text.Append(cString::sprintf("\n%s: %s (H.264)", tr("Video"), comp->description));
-                  break;
-               case sc_video_H265_HEVC:  //might be not always correct because stream_content_ext (must be 0x0) is not available in tComponent
-                  if (isempty(comp->description))
-                     text.Append(cString::sprintf("\n%s: H.265", tr("Video")));
-                  else
-                     text.Append(cString::sprintf("\n%s: %s (H.265)", tr("Video"), comp->description));
-                  break;
-
-               case sc_audio_MP2:
-               case sc_audio_AC3:
-               case sc_audio_HEAAC:
-
-                  switch (comp->stream) {
-                     case sc_audio_MP2:
-                        // workaround for wrongfully used stream type X 02 05 for AC3
-                        if (comp->type == 5)
-                           audio_type = "AC3";
-                        else
-                           audio_type = "MP2";
-                        break;
-                     case sc_audio_AC3:
-                        audio_type = "AC3"; break;
-                     case sc_audio_HEAAC:
-                        audio_type = "HE-AAC"; break;
-                  }
-
-                  if (!isempty(audio))
-                     audio.Append(", ");
-
-                  if (!isempty(comp->description) && !isempty(comp->language))
-                  {
-                     audio.Append(cString::sprintf("%s (%s, %s)", comp->description, *audio_type, comp->language));
-                  }
-                  else if (!isempty(comp->language))
-                        audio.Append((const char *)cString::sprintf("%s (%s)", comp->language, *audio_type));
-                     else
-                        audio.Append((const char *)audio_type);
-
-                  break;
-               case sc_subtitle:
-                  if (!isempty(subtitle))
-                     subtitle.Append(", ");
-
-                  if (!isempty(comp->description) && !isempty(comp->language))
-                     subtitle.Append(cString::sprintf("%s (%s)", comp->description, comp->language));
-                  else if (!isempty(comp->language))
-                        subtitle.Append(comp->language);
-                  break;
-            }
-         }
-         if (!isempty(audio))
-            text.Append(cString::sprintf("\n%s: %s", tr("Audio"), *audio));
-
-         if (!isempty(subtitle))
-            text.Append(cString::sprintf("\n%s: %s", tr("Subtitle"), *subtitle));
-      }
+      const cComponents *components = Event->Components();
+      if (components)
+         text.Append(GetComponentsString(components));
    }
 
    if (!isempty(text)) {
@@ -1675,80 +1671,9 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
             text.Append(cString::sprintf(", %s: ~%.2f MBit/s (Video + Audio)", tr("bit rate"), (float)recsize/lastIndex*Recording->FramesPerSecond()*8/MEGABYTE(1)));
       }
 
-      const cComponents *Components = Info->Components();
-      if (Components) {
-         cString video = cString();
-         cString audio = cString();
-         cString audio_type = cString();
-
-         cString subtitle = cString();
-         for (int i = 0; i < Components->NumComponents(); i++) {
-            const tComponent *comp = Components->Component(i);
-            switch (comp->stream) {
-               case sc_video_MPEG2:
-                  if (isempty(comp->description))
-                     video = cString::sprintf("MPEG2");
-                  else
-                     video = cString::sprintf("%s (MPEG2)", comp->description);
-                  break;
-               case sc_video_H264_AVC:
-                  if (isempty(comp->description))
-                     video = cString::sprintf("H.264");
-                  else
-                     video = cString::sprintf("%s (H.264)", comp->description);
-                  break;
-               case sc_video_H265_HEVC:
-                  if (isempty(comp->description))
-                     video = cString::sprintf("H.265");
-                  else
-                     video = cString::sprintf("%s (H.265)", comp->description);
-                  break;
-
-               case sc_audio_MP2:
-               case sc_audio_AC3:
-               case sc_audio_HEAAC:
-                  switch (comp->stream) {
-                     case sc_audio_MP2:
-                        // workaround for wrongfully used stream type X 02 05 for AC3
-                        if (comp->type == 5)
-                           audio_type = "AC3";
-                        else
-                           audio_type = "MP2";
-                        break;
-                     case sc_audio_AC3:
-                        audio_type = "AC3"; break;
-                     case sc_audio_HEAAC:
-                        audio_type = "HE-AAC"; break;
-                  }
-                  if (!isempty(audio))
-                     audio.Append(", ");
-
-                  if (!isempty(comp->description) && !isempty(comp->language))
-                     audio.Append(cString::sprintf("%s (%s, %s)", comp->description, *audio_type, comp->language));
-                  else if (!isempty(comp->language))
-                        audio.Append(cString::sprintf("%s (%s)", comp->language, *audio_type));
-                     else
-                        audio.Append(audio_type);
-
-                  break;
-               case sc_subtitle:
-                  if (!isempty(subtitle))
-                     subtitle.Append(", ");
-
-                  if (!isempty(comp->description) && !isempty(comp->language))
-                     subtitle.Append(cString::sprintf("%s (%s)", comp->description, comp->language));
-                  else if (!isempty(comp->language))
-                        subtitle.Append(comp->language);
-                  break;
-            }
-         }
-         if (!isempty(video))
-            text.Append(cString::sprintf("\n%s: %s", tr("Video"), *video));
-         if (!isempty(audio))
-            text.Append(cString::sprintf("\n%s: %s", tr("Audio"), *audio));
-         if (!isempty(subtitle))
-            text.Append(cString::sprintf("\n%s: %s", tr("Subtitle"), *subtitle));
-      }
+      const cComponents *components = Info->Components();
+      if (components)
+         text.Append(GetComponentsString(components));
 
       if (!isempty(Info->Aux()))
       {
