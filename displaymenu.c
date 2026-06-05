@@ -111,7 +111,7 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
    lastDate = NULL;
    lh = std::max(font->Height(), elchiSymbols.Height(SYM_NEWSML)); //not smaller than NEW symbol
    int slh = cFont::GetFont(fontSml)->Height();
-   scrlh = lh;
+   scrlh = slh;
 
    OSDsize.left   = cOsd::OsdLeft();
    OSDsize.top    = cOsd::OsdTop();
@@ -175,7 +175,7 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
          default: epgImageLines = 7;
       }
       x4 = x6 - epgImageLines*slh*16/9 + lh2;
-      y4 = y3 + slh + epgImageLines*slh;
+      y4 = y3 + slh/4 + epgImageLines*slh;
    }
 
    spmTitle = NULL;
@@ -220,7 +220,7 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
    // EPG image
    int hEpgImage = (epgImageLines*slh - 2*border);
    int wEphImage = hEpgImage*16/9;
-   pmEPGImage = osd->CreatePixmap(LYR_HIDDEN, cRect(x4, y3 + slh/2, 2*border + wEphImage, 2*border + hEpgImage));
+   pmEPGImage = osd->CreatePixmap(LYR_HIDDEN, cRect(x4, y3, 2*border + wEphImage, 2*border + hEpgImage));
 
    // create selector BG
    pmCurrentItemBG = osd->CreatePixmap(LYR_HIDDEN, cRect(0, 0, x5 - x0, lh));
@@ -597,7 +597,7 @@ void cSkinElchiHDDisplayMenu::SetItemBackground(int Index, bool Current, bool Se
          DELETENULL(spmCurrentItem);
 
          spmCurrentItem = new cScrollingPixmap(osd, cRect(xScrollArea, y, x5 - lh/2 - xScrollArea, font->Height()),
-                                      font, MAXCHARS, ColorFg, clrTransparent, false, taLeft);
+                              font, MAXCHARS, ColorFg);
       }
    } // end Current
    else { //non-current
@@ -1310,10 +1310,10 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
    }
    DSYSLOG("skinelchiHD: DisplayMenu::SetEvent(\"%s\")", Event?Event->Title()?Event->Title():"null":"null");
 
-   tColor clrMEvent = Theme.Color(clrMenuEventTitle);
    const cFont *font = cFont::GetFont(fontOsd);
    const cFont *smallfont = cFont::GetFont(fontSml);
    int slh = smallfont->Height();
+   int y = y3;
    int textwidth = x5 - x1; // max. width
    bool hasEPGimages = false;
    cTextWrapper tw;  //strips trailing newlines
@@ -1335,8 +1335,6 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
       }
    }
 
-   int y = y3;
-
    cString t = cString::sprintf("%s  %s - %s", *Event->GetDateString(), *Event->GetTimeString(), *Event->GetEndTimeString());
    pmMenu->DrawText(cPoint(x1, y), t, Theme.Color(clrMenuEventTime), clrTransparent, font);
    y += lh;
@@ -1350,15 +1348,15 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
    // Parentalrating
    if (ElchiConfig.showEPGDetails == 2 && Event->ParentalRating()) {
       cString buffer = cString::sprintf(" %s ", *Event->GetParentalRatingString());
-      int w = font->Width(buffer);
+      int w = font->Width(*buffer);
       pmMenu->DrawText(cPoint(x1 + textwidth - w - lh/2, y), buffer, Theme.Color(clrMenuEventVpsFg), Theme.Color(clrMenuEventVpsBg), smallfont, w);
    }
-   y += lh;
+   y += slh;
 
    // Title
    tw.Set(Event->Title(), font, textwidth);
    for (int i = 0; i < tw.Lines(); i++) {
-      pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), clrMEvent, clrTransparent, font);
+      pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), Theme.Color(clrMenuEventTitle), clrTransparent, font);
       y += lh;
    }
 
@@ -1367,22 +1365,18 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
       tw.Set(Event->ShortText(), smallfont, textwidth);
       for (int i = 0; i < tw.Lines(); i++) {
          pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), Theme.Color(clrMenuEventShortText), clrTransparent, smallfont);
-         y += lh;
+         y += slh;
       }
    }
 
    // Content
    if (ElchiConfig.showEPGDetails == 2) {
-      cString content = cString();
+      cString content;
       for (int i = 0; Event->Contents(i); i++) {
          if (!isempty(Event->ContentToString(Event->Contents(i)))) { // skip empty (user defined) content
             if (!isempty(*content))
-            {
                content.Append(", ");
-               content.Append(Event->ContentToString(Event->Contents(i)));
-            }
-            else 
-               content = cString(Event->ContentToString(Event->Contents(i)));
+            content.Append(Event->ContentToString(Event->Contents(i)));
          }
       }
       if (!isempty(*content))
@@ -1390,19 +1384,20 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          tw.Set(content, smallfont, textwidth);
          for (int i = 0; i < tw.Lines(); i++) {
             pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
-            y += lh;
+            y += slh;
          }
       }
    }
    y += slh/2;
 
    // Description
-   cString text = cString();
+   cString text;
    if (!isempty(Event->Description())) {
       text.Append(cString::sprintf("%s\n", Event->Description()));
    }
 
-   if (ElchiConfig.showEPGDetails > 0) {
+   if (ElchiConfig.showEPGDetails > 0)
+   {
       text.Append(cString::sprintf("\n%s: %d:%02d", tr("Duration"), (Event->Duration()/60)/60, ((Event->Duration()/60) % 60)));
 
       const cComponents *components = Event->Components();
@@ -1411,9 +1406,9 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
    }
 
    if (!isempty(text)) {
-      scrlh = smallfont->Height();
+      scrlh = slh;
       cTextFloatingWrapper tfw;
-      scrollShownLines = (y5 - y)/scrlh;
+      scrollShownLines = (y5 - y)/slh;
       scrollOffsetLines = 0;
 
       if (!hasEPGimages)
@@ -1424,7 +1419,7 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y)/scrlh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, (y4 - y  + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1433,11 +1428,11 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
       LOCK_PIXMAPS;
       if (pmEvent)
          osd->DestroyPixmap(pmEvent);
-      pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * scrlh), cRect(0, 0, x5 - x1, scrollTotalLines * scrlh)); 
+      pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * slh), cRect(0, 0, x5 - x1, scrollTotalLines * slh));
       pmEvent->Clear();
 
       for (int i = 0; i < tfw.Lines(); i++) {
-         pmEvent->DrawText(cPoint(0, i*scrlh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
+         pmEvent->DrawText(cPoint(0, i * slh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
       }
       SetTextScrollbar();
    }
@@ -1447,11 +1442,11 @@ cString cSkinElchiHDDisplayMenu::stripXmlTag(cString source, const char* tag)
 // returns the string between start and end tag or an empty string if tag is not found
 {
    if (!isempty(*source)) {
-      const char *start = strstr((char *)*source, *cString::sprintf("<%s>", tag));
-      const char *end   = strstr((char *)*source, *cString::sprintf("</%s>", tag));
+      const char *start = strstr(*source, *cString::sprintf("<%s>", tag));
+      const char *end   = strstr(*source, *cString::sprintf("</%s>", tag));
 
       if (NULL != start && NULL != end)
-         return cString(start + strlen(tag) +2, end);
+         return cString(start + strlen(tag) + 2, end);
    }
 
    return cString();
@@ -1497,10 +1492,10 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
    // Parentalrating
    if ((ElchiConfig.showRecDetails == 2) && Info->GetEvent()->ParentalRating()) {
       cString buffer = cString::sprintf(" %s ", *Info->GetEvent()->GetParentalRatingString());
-      int w = font->Width(buffer);
-      pmMenu->DrawText(cPoint(x1 + textwidth - w - lh/2, y), buffer, Theme.Color(clrMenuEventVpsFg), Theme.Color(clrMenuEventVpsBg), smallfont, w);
+      int w = font->Width(*buffer);
+      pmMenu->DrawText(cPoint(x1 + textwidth - w - lh/2, y), *buffer, Theme.Color(clrMenuEventVpsFg), Theme.Color(clrMenuEventVpsBg), smallfont, w);
    }
-   y += lh;
+   y += slh;
 
    const char *Title = Info->Title();
    if (isempty(Title))
@@ -1512,39 +1507,36 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
    }
 
    if (!isempty(Info->ShortText())) {
-      smallfont = cFont::GetFont(fontSml);
       tw.Set(Info->ShortText(), smallfont, textwidth);
       for (int i = 0; i < tw.Lines(); i++) {
          pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), Theme.Color(clrMenuEventShortText), clrTransparent, smallfont);
-         y += lh;
+         y += slh;
       }
    }
 
    // Content
    if (ElchiConfig.showRecDetails == 2)
    {
-      cString content = cString();
+      cString content;
       for (int i = 0; Info->GetEvent()->Contents(i); i++) {
          if (!isempty(Info->GetEvent()->ContentToString(Info->GetEvent()->Contents(i)))) { // skip empty (user defined) content
-            if (!isempty(content))
+            if (!isempty(*content))
                content.Append(", ");
             content.Append(Info->GetEvent()->ContentToString(Info->GetEvent()->Contents(i)));
          }
       }
-      if (!isempty(content)) {
+      if (!isempty(*content)) {
          tw.Set(content, smallfont, textwidth);
          for (int i = 0; i < tw.Lines(); i++) {
             pmMenu->DrawText(cPoint(x1, y), tw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
-            y += lh;
+            y += slh;
          }
       }
    }
-
    y += slh/2;
-   cString text = cString();
 
-   if (!isempty(Info->Description()))
-   {
+   cString text;
+   if (!isempty(Info->Description())) {
       text.Append(cString::sprintf("%s\n", Info->Description()));
    }
 
@@ -1678,7 +1670,6 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
       if (!isempty(Info->Aux()))
       {
          cString str_epgsearch = stripXmlTag(Info->Aux(), "epgsearch");
-
          cString channel, searchtimer, pattern;
 
          if (!isempty(str_epgsearch))
@@ -1694,7 +1685,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          if (!isempty(str_vdradmin))
             pattern = stripXmlTag(str_vdradmin, "pattern");
 
-         if ((!isempty(channel) && !(isempty(searchtimer))) || !isempty(pattern))
+         if ((!isempty(*channel) && !(isempty(*searchtimer))) || !isempty(*pattern))
          {
             text.Append(cString::sprintf("\n\n%s:\n", tr("additional information")));
             if (*channel != NULL && *searchtimer != NULL) {
@@ -1707,10 +1698,10 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
       }
    }
 
-   if (!isempty(text)) {
-      scrlh = smallfont->Height();
+   if (!isempty(*text)) {
+      scrlh = slh;
       cTextFloatingWrapper tfw;
-      scrollShownLines = (y5 - y)/scrlh;
+      scrollShownLines = (y5 - y)/slh;
       scrollOffsetLines = 0;
 
       if (!hasEPGimages)
@@ -1721,7 +1712,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y)/scrlh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1730,11 +1721,11 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
       LOCK_PIXMAPS;
       if (pmEvent)
          osd->DestroyPixmap(pmEvent);
-      pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * scrlh), cRect(0, 0, x5 - x1, scrollTotalLines * scrlh)); 
+      pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * slh), cRect(0, 0, x5 - x1, scrollTotalLines * slh));
       pmEvent->Clear();
 
       for (int i = 0; i < tfw.Lines(); i++) {
-         pmEvent->DrawText(cPoint(0, i*scrlh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
+         pmEvent->DrawText(cPoint(0, i * slh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
       }
       SetTextScrollbar();
    }

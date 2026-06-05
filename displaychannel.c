@@ -125,7 +125,9 @@ cSkinElchiHDDisplayChannel::cSkinElchiHDDisplayChannel(bool WithInfo)
 
    xEvText = xTimeBar + gap + wTimeBar + gap;  // Text window (not text itself?)
    wEvText = xRight - xEvText - lh2;
-   xChName = ElchiConfig.showLogo ? (wLogo + gap/2) : xLeft;
+   xChName = ElchiConfig.showLogo ? (wLogo + gap) : xLeft;
+   xChName = xChName > xEvText ? xChName : (xChName < xTimeBar + gap ? xTimeBar + gap : xEvText);
+
    wChNumber = font->Width("00000-");
 
    xDateTime = xChName + wChNumber;
@@ -211,7 +213,7 @@ cSkinElchiHDDisplayChannel::cSkinElchiHDDisplayChannel(bool WithInfo)
       spmRecording = new cScrollingPixmap(osd, cRect(xLeft + lh2, yRecordings, xRight - xLeft -lh , lh),
                                          smallfont, MAXCHARS, Theme.Color(clrChannelEpgShortText));
 
-   pmChDateTime = CreateTextPixmap(osd, LYR_TEXT, cRect(xChName+lh2, yChDateTime + lineOffset, wChDateTime, lh),
+   pmChDateTime = CreateTextPixmap(osd, LYR_TEXT, cRect(xChName, yChDateTime + lineOffset, wChDateTime, lh),
                                              smallfont, "", Theme.Color(clrChannelDateFg), clrTransparent);
    pmChDateTime->Clear();
 
@@ -232,12 +234,12 @@ cSkinElchiHDDisplayChannel::cSkinElchiHDDisplayChannel(bool WithInfo)
    pmSymbols->Fill(Theme.Color(clrBackground));
    if (!withInfo) pmSymbols->DrawEllipse(cRect(xRight - xSymbolStart - lh2, lh - lh2, lh2, lh2), clrTransparent, -4);
 
-   spmChannelName = new cScrollingPixmap(osd, cRect(xChName + lh2, yChName + lineOffset, wChName -lh2, slh),
+   spmChannelName = new cScrollingPixmap(osd, cRect(xChName, yChName + lineOffset, wChName -lh2, slh),
                                             cFont::GetFont(fontSml), MAXCHARS, Theme.Color(clrChannelNameFg));
 
    pmMessageBG = osd->CreatePixmap(LYR_HIDDEN, cRect(xLeft, yChName, xRight - xLeft, lh));
 
-   spmMessage = new cScrollingPixmap(osd, cRect(xChName + lh2, yChName, xRight -xLeft - lh, lh),
+   spmMessage = new cScrollingPixmap(osd, cRect(xChName, yChName, xRight -xLeft - lh, lh),
                                          cFont::GetFont(fontOsd), MAXCHARS, Theme.Color(clrChannelNameFg), clrTransparent, true);
    spmMessage->SetLayer(LYR_HIDDEN);
 }
@@ -538,8 +540,8 @@ void cSkinElchiHDDisplayChannel::SetEvents(const cEvent *Present, const cEvent *
       PresentEvent = Present;
       FollowingEvent = Following;
 
-      pmBG->DrawText(cPoint(xEvTime, yEvText), Present ? Present->GetTimeString() : (cString)NULL, Theme.Color(clrChannelEpgTimeFg), Theme.Color(clrChannelEpgTimeBg), cFont::GetFont(fontOsd), wEvTime, 0, taCenter);
-      pmBG->DrawText(cPoint(xEvTime, yEvText + 2 * lh), Following ? Following->GetTimeString() : (cString)NULL, Theme.Color(clrChannelEpgTimeFg), Theme.Color(clrChannelEpgTimeBg), cFont::GetFont(fontOsd), wEvTime, 0, taCenter);
+      pmBG->DrawText(cPoint(xEvTime, yEvText), Present ? *Present->GetTimeString() : NULL, Theme.Color(clrChannelEpgTimeFg), Theme.Color(clrChannelEpgTimeBg), cFont::GetFont(fontOsd), wEvTime, 0, taCenter);
+      pmBG->DrawText(cPoint(xEvTime, yEvText + 2 * lh), Following ? *Following->GetTimeString() : NULL, Theme.Color(clrChannelEpgTimeFg), Theme.Color(clrChannelEpgTimeBg), cFont::GetFont(fontOsd), wEvTime, 0, taCenter);
    }
 
    if (Present && Present->Vps()) {

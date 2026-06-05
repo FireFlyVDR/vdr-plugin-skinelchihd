@@ -70,7 +70,7 @@ private:
    cPixmap *pixmap;
 
 public:
-   cScrollingPixmap(cOsd *Osd, const cRect VPort, const cFont *Font, int max_char, tColor ColorFg, tColor ColorBg = clrTransparent, bool centered = false, int Alignment = taDefault|taBorder);
+   cScrollingPixmap(cOsd *Osd, const cRect VPort, const cFont *Font, int max_char, tColor ColorFg, tColor ColorBg = clrTransparent, bool centered = false, int Alignment = taDefault);
    ~cScrollingPixmap();
    void SetColor(tColor ColorFg, tColor ColorBg = clrTransparent) { colorFg = ColorFg; colorBg = ColorBg; }
    void SetLayer(int Layer) { pixmap->SetLayer(Layer); }

@@ -129,7 +129,7 @@ cSkinElchiHDDisplayReplay::cSkinElchiHDDisplayReplay(bool ModeOnly)
 
    pmMessageBG = osd->CreatePixmap(LYR_HIDDEN, cRect(lh2, y1, x9 - lh2, lh));
    spmMessage = new cScrollingPixmap(osd, cRect(lh2, y1, x9 - lh2, lh),
-                                     cFont::GetFont(fontOsd), 256, clrBlack, clrTransparent, true);
+                    cFont::GetFont(fontOsd), 256, clrBlack, clrTransparent, true, taDefault | taBorder);
 
    if (ModeOnly) {
       pmMode->DrawRectangle(cRect(2*lh - lh2, 0, wMode - 2*lh + lh2, lh), clrBG);
@@ -222,7 +222,7 @@ void cSkinElchiHDDisplayReplay::SetScrollTitle(const char *Title)
    DELETENULL(spmTitle);
 
    spmTitle = new cScrollingPixmap(osd, cRect(x0, y0, w, smallFont->Height()),
-                                   smallFont, 256, Theme.Color(clrReplayTitleFg));
+                  smallFont, 256, Theme.Color(clrReplayTitleFg), clrTransparent, false, taDefault | taBorder);
    spmTitle->SetText(Title, smallFont);
 
    LOCK_PIXMAPS;
