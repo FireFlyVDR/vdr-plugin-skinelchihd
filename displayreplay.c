@@ -527,8 +527,8 @@ void cSkinElchiHDDisplayReplay::Flush(void)
       SetScrollTitle(cString::sprintf("%s %d%%", trVDR("Volume "), 100*volume / 255));
       int wVolumeBar = x9 - 3*lh2;
       int wVolumeBarCurrent = wVolumeBar * volume / 255;
-      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarUpper), cRect(lh2, lh4, wVolumeBarCurrent, lh - 2*lh4));
-      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarLower), cRect(lh2, lh4, wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmVolume, Theme.Color(clrVolumeBarUpper), cRect(lh2 + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
       changed = true;
       volumeTimer.Set(1500);

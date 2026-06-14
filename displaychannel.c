@@ -850,8 +850,8 @@ void cSkinElchiHDDisplayChannel::Flush(void)
       int lh4 = lh2 / 2;
       int wVolumeBar = xRight - lh2 - xChName;
       int wVolumeBarCurrent = wVolumeBar * volume / 255;
-      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarUpper), cRect(xChName - xLeft, lh4, wVolumeBarCurrent, lh - 2*lh4));
-      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarLower), cRect(xChName - xLeft + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarLower), cRect(xChName - xLeft, lh4, wVolumeBarCurrent, lh - 2*lh4));
+      DrawShadedRectangle(pmMessageBG, Theme.Color(clrVolumeBarUpper), cRect(xChName - xLeft + wVolumeBarCurrent, lh4, wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
       if (withInfo) {
          if (ElchiConfig.showLogo) {

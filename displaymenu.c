@@ -690,8 +690,8 @@ void cSkinElchiHDDisplayMenu::SetItem(const char *Text, int Index, bool Current,
             int pys = y + lh/4;
             int pye = y + lh - lh/4;
 
-            DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarUpper), cRect(pxs, pys, px-pxs, pye-pys));
-            DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarLower), cRect(px, pys, pxe-px, pye-pys));
+            DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarLower), cRect(pxs, pys, px-pxs, pye-pys));
+            DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarUpper), cRect(px, pys, pxe-px, pye-pys));
          }  // end isProgressBar
          else {
             if (Current) {
@@ -926,8 +926,8 @@ bool cSkinElchiHDDisplayMenu::SetItemEventBase(const cEvent *Event, int Index, b
          int pys = y + lh/4;
          int pye = y + lh - lh/4;
 
-         DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarUpper), cRect(pxs, pys, px-pxs, pye-pys));
-         DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarLower), cRect(px, pys, pxe-px, pye-pys));
+         DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarLower), cRect(pxs, pys, px-pxs, pye-pys));
+         DrawShadedRectangle(pmMenu, Theme.Color(clrProgressBarUpper), cRect(px, pys, pxe-px, pye-pys));
       }
       if (symTimer != SYM_MAX_COUNT) {
          tColor symTimerFg = symRecColors ? Theme.Color(clrSymbolRecFg) : colorFg;
@@ -1848,8 +1848,8 @@ void cSkinElchiHDDisplayMenu::Flush(void)
          int lh4 = lh2 / 2;
          int wVolumeBar = x5 - lh;
          int wVolumeBarCurrent = wVolumeBar * volume / 255;
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, y5 + lh4 , wVolumeBarCurrent, lh - 2*lh4));
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, y5 + lh4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2, y5 + lh4 , wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2 + wVolumeBarCurrent, y5 + lh4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
          showVolume = true;
          volumeTimer.Set(1000);

@@ -102,8 +102,8 @@ void cSkinElchiHDDisplayVolume::SetVolume(int CurrentVolume, int TotalVolume, bo
          int lh4 = lh2 / 2;
          int wVolumeBar = w - lh;
          int wVolumeBarCurrent = wVolumeBar * CurrentVolume / TotalVolume;
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2, lh + lh4 , wVolumeBarCurrent, lh - 2*lh4));
-         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2 + wVolumeBarCurrent, lh + lh/4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarLower), cRect(lh2, lh + lh4 , wVolumeBarCurrent, lh - 2*lh4));
+         DrawShadedRectangle(pmBG, Theme.Color(clrVolumeBarUpper), cRect(lh2 + wVolumeBarCurrent, lh + lh/4 , wVolumeBar - wVolumeBarCurrent, lh - 2*lh4));
 
          currentVolume = CurrentVolume;
          changed = true;
