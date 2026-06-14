@@ -54,11 +54,11 @@ SOFILE = libvdr-$(PLUGIN).so
 ### Includes and Defines (add further entries here):
 
 ifeq ($(IMAGELIB), imagemagick)
-$(warning Compiling with ImageMagick++)
+$(info Compiling with ImageMagick++)
 INCLUDES += $(shell pkg-config --cflags Magick++)
 LIBS += $(shell pkg-config --libs Magick++)
 else ifeq ($(IMAGELIB), graphicsmagick)
-$(warning Compiling with GraphicsMagick++)
+$(info Compiling with GraphicsMagick++)
 INCLUDES += $(shell pkg-config --cflags GraphicsMagick++)
 LIBS += $(shell pkg-config --libs GraphicsMagick++)
 DEFINES += -DGRAPHICSMAGICK
