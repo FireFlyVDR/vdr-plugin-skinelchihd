@@ -53,7 +53,7 @@
 #error THIS VERSION OF THE SKINELCHIHD-PLUGIN REQUIRES AT LEAST VDR 2.4.3
 #endif
 
-static const char *VERSION      = "1.2.10" ;
+static const char *VERSION      = "1.3.0" ;
 static const char *DESCRIPTION  = trNOOP("ElchiHD skin");
 const char *OSDSKIN             = "ElchiHD";
 
@@ -128,7 +128,7 @@ public:
    //virtual void MainThreadHook(void);
    //virtual cString Active(void);
    //virtual time_t WakeupTime(void);
-   //virtual const char *MainMenuEntry(void) { return ((!ElchiConfig.hidemenu || strcasecmp(OSDSKIN, Setup.OSDSkin)) ? NULL : tr(DESCRIPTION)); }
+   //virtual const char *MainMenuEntry(void);
    virtual const char *MainMenuEntry(void) { return NULL; }
    //virtual cOsdObject *MainMenuAction(void);
    virtual cMenuSetupPage *SetupMenu(void);

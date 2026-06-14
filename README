@@ -23,10 +23,11 @@ Requirements:
      VDR 2.6.5+ requires at least SkinElchiHD 1.2.4 due to conflicting declaration
      For VDR 2.8.1+ SkinElchiHD 1.2.10+ is recommended due to a new menu category
 - GraphicsMagick++ (recommended) or ImageMagick++ 7.x
-- Channel logos in PNG format are supported by both libraries, for SVG format ImageMagick++
-  is required
-- if Imagemagick++ refuses to load channel logos due to security reasons try another location
-  e.g. /usr/share/vdr/...
+- Channel logos in PNG format are supported by both libraries,
+  for SVG format ImageMagick++ is required
+- If Imagemagick++ shows an exception in syslog when loading image files then check/adapt
+  the security settings of ImageMagick and/or use another path like /usr/share/vdr/...
+  and do not use links
 
 
 Features:
@@ -34,9 +35,9 @@ Features:
 - True Color Support
 - shaded surface look
 - SD, HD and UHD Support (OSD, Channel Logos, Video stream info)
-- SVG channel logo support with ImageMagick++ (True Color, scaled to required OSD resolution)
+- SVG channel logo support with ImageMagick++ (True Color, scaled to fit OSD resolution)
 - EPG image support (True Color) for EPG and recordings
-- displays type of recording in Recordings Menu (HD, UHD)
+- displays type of recording in Recordings Menu (HD, UHD, PES)
 - multithreaded scrolling and image loading
 - if VDR is recording a REC symbols is displayed highlighted in red and white on the channel display and replay display
 - if VDR is cutting or moving recordings a scissor symbols is displayed in the channel display and replay display
@@ -56,7 +57,7 @@ Beginning with SkinElchiHD 1.2.10 the default (e.g. without parameter) is graphi
 Copy the provided 50-skinelchihd.conf file to your VDR args dir (e.g. /etc/vdr/conf.d)
 and adapt it if required or use the parameters on the VDR commandline.
 
-Copy the theme files in the themes subdirectory to the VDR theme directory
+Copy the theme files in the archives's themes subdirectory to the VDR theme directory
   <configdir>/themes 
 
 
@@ -93,79 +94,91 @@ need to end with one of jpg/jpeg/png/webp.
 
 Setup Options:
 --------------
-The following settings are available in the setup -> plugins -> skinElchiHD setup menu:
+The following settings are available in the Setup -> Plugins -> skinElchiHD setup menu:
 
 General:
-- scroll text:                      yes / no
+- scroll text:                         yes / no
   enable / disable scrolling of text
 
-- Show timer and conflicts in menu: no / next recording / Timer-Conflict / all
+- Show timer and conflict in menu:     no / next recording / Timer-Conflict / all
   displays selected info in menus below header line 
 
-- show logo if recording is HD/UHD: yes / no
-  show a HD or UHD logo in front of recordings if it's detected as HD or UHD
-  format. However, the detection is not perfect (e.g. for DVB-T2), so disable
-  it in case of wrong detection
+- use graphical progressbar:           yes/no
+  converts ascii symbols [||||  ] to a graphical progress bar
 
-- Show warning if recording has errors: no / only uncut recordings / all recordings
-  show an exclamation sign in front of recordings if it has errors (available
-  for VDR 2.5.6+)
-
-- Show recording details:           EPG / EPG + details  / EPG + details + genre
-  select detail range of recordings
-
-- Show EPG details:                 EPG / EPG + details  / EPG + details + genre
-  select detail range of EPG entries
-
-- Show video format info (if available): no / format / size and format
-  shows size and format of current displayed stream in channel and replay menus
-
-- use graphical progressbar:        yes/no
-  convert ascii symbols [||||  ] to a graphical progress bar 
-
-- EPG picture size:                 don't show / small / medium / large / extra large / huge
-  select size of images in EPG and recordings menu
-
-  - duration of each EPG image [s]: 5
-    select time until next images is displayed
-
-  - search for EPG images with      channel ID + event ID / event ID only
-    recommended is "channel ID + event ID" because "event ID only" might pick
-    wrong pictures when the event ID appears on several channels
-
-- show remote timers in EPG
+- show remote timers in EPG:           yes/no
   in addition to local timers show remote timers in EPG
 
 
-Channel Display
-- show audio info:                  yes / no  
-  select if info about available audio sreams is displayed
+Recordings:
+- Show warning symbol if recording has errors:   none / only uncut recordings / all recordings
+  shows an exclamation sign in front of recordings if it has errors
+  (available for VDR 2.5.6+)
 
-- show recording info:              no / only when recording / always
-  this displays an additional line with the DVB device number 
-  and name and infos about ongoing recurdings
-     no:                   the additional line is never displayed
-     only when recording:  the additional line is displayed only during recordings
-     always:               the additional line is always shown even if it's empty
+  - Show warning only if recording errors are more than: 0 - 10
+    disable warning symbol for less errors than selected number
 
-- show channel logos:               no / normal size / large size
+- show logo if recording is HD/UHD:    yes / no
+  shows a HD or UHD logo in front of recordings if it's detected as HD or UHD
+  format. However, for older recordings without regenerated index the format is often
+  a best guess (e.g. for DVB-T2), so disable it in case of wrong detection.
+  For SD recordings in the old PES format a 'PES' symbol is displayed.
+
+
+Recordings & EPG:
+- EPG picture size:                    don't show / small / medium / large / extra large / huge
+  select size of images in EPG and recordings menu
+
+  - duration of each EPG image [s]:    1 - 15
+    select the time until the next images is displayed
+
+  - search for EPG images with:        channel ID + event ID / event ID only
+    recommended is "channel ID + event ID" because "event ID only" might pick
+    wrong pictures when the event ID appears on several channels
+
+  - EPG picture frame:                 none / Frame / Shadow / raised / Polaroid-like
+    select different frames for the EPG images
+
+- Show recording details:              EPG / EPG + details  / EPG + Details + Genre + Parental Rating
+  select detail range of recordings
+
+- Show EPG details:                    EPG / EPG + details  / EPG + Details + Genre + Parental Rating
+  select detail range of EPG events
+
+- Show video format info (if available): none / format / size and format
+  shows format and size of current displayed stream in channel and replay menus
+
+
+Channel Display:
+- show channel logos:                  no / normal size / large size
   choose if channel logos should be displayed and which size
 
-- search logos first as             SVG / PNG 
-  search the logo files first with extension .svg or .png.
-  This option is only available when compiled with ImageMagick++
+  - channel logo search sequence       SVG, PNG / PNG, SVG
+    search the logo files first with extension SVG or PNG
+    This option is only available when compiled with ImageMagick++
 
-- show signal bars:                 yes / no
-  choose if signal bars should be displayed 
+ - write logo messages to syslog:      yes / no
+    write a message (found / not found) for each requested channel logo in the syslog
+    this can be helpful to find missing logos or to verify the logopath
+
+- show signal bars:                    yes / no
+  choose if signal bars should be displayed
   (upper bar: signal strength, lower bar: signal qualitiy)
 
-- show remote timers                yes / no
-  show a timer symbol in front of events if there's a remote timer, otherwise 
+- show audio info:                     yes / no
+  select if info about available audio sreams is displayed
+
+- show recording info:                 no / only when recording / always
+  this displays an additional line with the DVB device number and
+  name and infos about ongoing recurdings
+     no:                   the additional line is never displayed
+     only when recording:  the additional line is displayed only during recording
+     always:               the additional line is always shown even if it's empty
+
+- show remote timers                   yes / no
+  show a timer symbol in front of events if there's a remote timer, otherwise
   a symbol is only shown for local timers
 
-- write logo messages to syslog:    yes / no
-  write a message (found / not found) for each requested channel logo in the syslog
-  this can be helpful to find missing logos or to verify the logopath  
 
 
 Tips & Hints:
@@ -178,7 +191,7 @@ Tips & Hints:
 !/bin/bash
 #
 # convert all SVG files and links in the current directory to png
-  
+
 OLDIFS=$IFS
 IFS=$'\n'
 
@@ -202,4 +215,58 @@ do
    fi
 done
 IFS=$OLDIFS
+
+
+==================================================================================
+NOTES:
+------
+struct tArea {  // Start- and End-POINT (== Size-1 )
+  int x1, y1, x2, y2;
+  int bpp;
+  int Width(void) const { return x2 - x1 + 1; }
+  int Height(void) const { return y2 - y1 + 1; }
+  bool Intersects(const tArea &Area) const { return !(x2 < Area.x1 || x1 > Area.x2 || y2 < Area.y1 || y1 > Area.y2); }
+  };
+
+
+class cRect {   // Start-Point and Size (not End-Point)
+private:
+  cPoint point;
+  cSize size;
+public:
+  cRect(void): point(0, 0), size(0, 0) {}
+  cRect(int X, int Y, int Width, int Height): point(X, Y), size(Width, Height) {}
+
+
+x0 = 0
+x1 = lh
+x2 = x1 + lh
+x9 = OSDwith - 1
+
+x1 - x0 = lh
+=> xa - xb = width
+xa, xb = pos relativ zu 0
+
+x2 - x1 = lh   == width
+
+x1 + lh = ?????
+
+
+    x2 - x1 = lh
+==>      x2 = x1 + lh       xN + width = pos
+
+0              50                100
+x1             x2                 x3
+x3 - x2 = 50 == width
+
+X:
+ - geht von bis OSDwidth - 1
+        also von 0 bis 1919
+ - width = xMax + 1
+
+x9 - x0 =
+
+ x4 - h = xa
+     x4 = xa + h
+x4 - xa = h
 
