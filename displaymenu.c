@@ -175,7 +175,7 @@ cSkinElchiHDDisplayMenu::cSkinElchiHDDisplayMenu(void)
          default: epgImageLines = 7;
       }
       x4 = x6 - epgImageLines*slh*16/9 + lh2;
-      y4 = y3 + slh/4 + epgImageLines*slh;
+      y4 = y3 + epgImageLines*slh + lh2;
    }
 
    spmTitle = NULL;
@@ -1393,7 +1393,7 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          }
       }
    }
-   y += slh/2;
+   y += (y4 - y) % slh;
 
    // Description
    cString text;
@@ -1424,7 +1424,7 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y  + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1538,7 +1538,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
          }
       }
    }
-   y += slh/2;
+   y += (y4 - y) % slh;
 
    cString text;
    if (!isempty(Info->Description())) {
