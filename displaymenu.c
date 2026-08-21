@@ -28,21 +28,21 @@ extern cSkinElchiStatus *ElchiStatus;
 class cTextFloatingWrapper{
 private:
    char *text;
-   char *eol;
-   int lines;
-   int lastLine;
+   cVector<int> lineOffsets;
+   cVector<int> phrases;
+   cVector<int> space;
 public:
    cTextFloatingWrapper(void);
    ~cTextFloatingWrapper();
-   void Set(const char *Text, const cFont *Font, int UpperLines, int WidthLower, int WidthUpper = 0);
-      ///< Wraps the Text to make it fit into the area defined by the given Width
+   void Set(const char *Text, const cFont *Font, bool Justified, int UpperLines, int WidthLower, int WidthUpper = 0);
+      ///< Wraps the Text to make it fit into the area defined by the given Width (WidthUpper for lines <= UpperLines, else WithLower)
       ///< when displayed with the given Font.
-      ///< Wrapping is done by inserting the necessary number of newline
-      ///< characters into the string.
-   int Lines(void) { return lines; }
+      ///< Wrapping and word separation is done by inserting the necessary number of \0 into the string
+   int Lines(void) { return lineOffsets.Size(); }
       ///< Returns the actual number of lines needed to display the full wrapped text.
-   const char *GetLine(int Line);
-      ///< Returns the given Line. The first line is numbered 0.
+   const char *GetLine(int Line, int *Phrases = NULL, int *Space = NULL);
+      ///< Returns the given Line and the number of phrases in that line and space in pixels.
+      ///< The first line is numbered 0. If *Space returns 0 no justification should be done
 };
 
 /* Possible values of the stream content descriptor according to ETSI EN 300 468 */
@@ -1418,13 +1418,13 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
 
       if (!hasEPGimages)
       {
-         tfw.Set(text, smallfont, 0, x5 - x1);
+         tfw.Set(text, smallfont, ElchiConfig.useJustifiedText > 0, 0, x5 - x1);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y;
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, ElchiConfig.useJustifiedText > 0, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1436,10 +1436,40 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
       pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * slh), cRect(0, 0, x5 - x1, scrollTotalLines * slh));
       pmEvent->Clear();
 
-      for (int i = 0; i < tfw.Lines(); i++) {
-         pmEvent->DrawText(cPoint(0, i * slh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
-      }
+      DrawTextBlock(&tfw, smallfont, pmEvent, hasEPGimages ? (y4 - y + slh - 1)/slh : 0, x5 - x1, x4 - x1 - lh2);
       SetTextScrollbar();
+   }
+}
+
+void cSkinElchiHDDisplayMenu::DrawTextBlock(cTextFloatingWrapper *Wrapper, const cFont *Font, cPixmap *Pixmap, int UpperLines, int WidthLower, int WidthUpper)
+{
+   int slh = Font->Height();
+   for (int l = 0; l < Wrapper->Lines(); l++) {
+      int phrases;
+      int space;
+      const char *line = Wrapper->GetLine(l, &phrases, &space);
+
+      if (line) {
+         int pxSpace = Font->Width(" ");
+         if (!space || line[0] == '*') { // not for original lines with line feed and lists
+            int xOffset = 0;
+            for (int p = 0; p < phrases; p++) {
+               Pixmap->DrawText(cPoint(xOffset, l * slh), line, Theme.Color(clrMenuEventDescription), clrTransparent, Font);
+               xOffset += Font->Width(line) + pxSpace;
+               line += strlen(line) + 1;
+            }
+         }
+         else
+         {
+            float xSpace = float(space) / (phrases - 1);
+            float xOffset = 0.0;
+            for (int p = 0; p < phrases; p++) {
+               Pixmap->DrawText(cPoint(int(xOffset + 0.5), l * slh), line, Theme.Color(clrMenuEventDescription), clrTransparent, Font);
+               xOffset += Font->Width(line) + pxSpace + xSpace;
+               line += strlen(line) + 1;
+            }
+         }
+      }
    }
 }
 
@@ -1711,13 +1741,13 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
 
       if (!hasEPGimages)
       {
-         tfw.Set(text, smallfont, 0, x5 - x1);
+         tfw.Set(text, smallfont, ElchiConfig.useJustifiedText > 0, 0, x5 - x1);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y;
          scrollbarHeight = y5 - y;
       }
       else {
-         tfw.Set(text, smallfont, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
+         tfw.Set(text, smallfont, ElchiConfig.useJustifiedText > 0, (y4 - y + slh - 1)/slh, x5 - x1, x4 - x1 - lh2);
          scrollTotalLines = tfw.Lines();
          scrollbarTop = y4;
          scrollbarHeight = y5 - y4;
@@ -1729,9 +1759,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
       pmEvent = osd->CreatePixmap(LYR_SCROLL, cRect(x1, y, x5 - x1, scrollShownLines * slh), cRect(0, 0, x5 - x1, scrollTotalLines * slh));
       pmEvent->Clear();
 
-      for (int i = 0; i < tfw.Lines(); i++) {
-         pmEvent->DrawText(cPoint(0, i * slh), tfw.GetLine(i), Theme.Color(clrMenuEventDescription), clrTransparent, smallfont);
-      }
+      DrawTextBlock(&tfw, smallfont, pmEvent, hasEPGimages ? (y4 - y + slh - 1)/slh : 0, x5 - x1, x4 - x1 - lh2);
       SetTextScrollbar();
    }
 }
@@ -1883,9 +1911,7 @@ void cSkinElchiHDDisplayMenu::Flush(void)
 // based on VDR's cTextWrapper
 cTextFloatingWrapper::cTextFloatingWrapper(void)
 {
-   text = eol = NULL;
-   lines = 0;
-   lastLine = -1;
+   text = NULL;
 }
 
 cTextFloatingWrapper::~cTextFloatingWrapper()
@@ -1893,23 +1919,26 @@ cTextFloatingWrapper::~cTextFloatingWrapper()
    free(text);
 }
 
-void cTextFloatingWrapper::Set(const char *Text, const cFont *Font, int UpperLines, int WidthLower, int WidthUpper)
+void cTextFloatingWrapper::Set(const char *Text, const cFont *Font, bool Justified, int UpperLines, int WidthLower, int WidthUpper)
 {
    free(text);
+   lineOffsets.Clear();
+   phrases.Clear();
+   space.Clear();
    text = Text ? strdup(Text) : NULL;
-   eol = NULL;
-   lines = 0;
-   lastLine = -1;
    if (!text)
       return;
-   lines = 1;
    if (WidthUpper < 0 || WidthLower <= 0 || UpperLines < 0)
       return;
 
+   int totalLength = strlen(text) + 1; // including terminating '\0'
    char *Blank = NULL;
    char *Delim = NULL;
-   int w = 0;
-   int width = UpperLines > 0 ? WidthUpper : WidthLower;
+   int width = 0;
+   int lastWidth = 0;
+   int offset = 0;
+   int lastOffset = 0;
+   int phraseCnt = 0;
 
    stripspace(text); // strips trailing newlines
 
@@ -1917,73 +1946,92 @@ void cTextFloatingWrapper::Set(const char *Text, const cFont *Font, int UpperLin
       int sl = Utf8CharLen(p);
       uint sym = Utf8CharGet(p, sl);
       if (sym == '\n') {
-         lines++;
-         if (lines > UpperLines) 
-            width = WidthLower;
-         w = 0;
-         Blank = Delim = NULL;
+         *p = 0;
          p++;
+         lineOffsets.Append(lastOffset);
+         lastOffset = p - text;
+         phrases.Append(Justified ? phraseCnt + 1 : 1);
+         phraseCnt = 0;
+         space.Append(0); // no justifiying for line breaks
+         width = 0;
+         Blank = Delim = NULL;
          continue;
       }
-      else if (sl == 1 && isspace(sym))
+      else if (sl == 1 && isspace(sym)) {
          Blank = p;
+         if (Justified)
+            *Blank = 0;
+         lastWidth = width;
+         phraseCnt++;
+      }
+
       int cw = Font->Width(sym);
-      if (w + cw > width) {
+      int maxWidth = lineOffsets.Size() >= UpperLines ? WidthLower : WidthUpper;
+      if (width + cw > maxWidth) {
          if (Blank) {
-            *Blank = '\n';
-            p = Blank;
+            *Blank = 0;
+            p = Blank + 1;
+            lineOffsets.Append(lastOffset);
+            lastOffset = p - text;
+            phrases.Append(Justified ? phraseCnt : 1);
+            phraseCnt = 0;
+            space.Append(maxWidth - lastWidth);
+            width = 0;
+            lastWidth = 0;
+            Blank = Delim = NULL;
             continue;
          }
-         else if (w > 0) { // there has to be at least one character before the newline
+         else if (width > 0) { // there has to be at least one character before the newline
             // Here's the ugly part, where we don't have any whitespace to
             // punch in a newline, so we need to make room for it:
             if (Delim)
                p = Delim + 1; // let's fall back to the most recent delimiter
-            char *s = MALLOC(char, strlen(text) + 2); // The additional '\n' plus the terminating '\0'
+            totalLength++;   // the additional '\0'
+            char *s = MALLOC(char, totalLength);
             int l = p - text;
-            strncpy(s, text, l);
-            s[l] = '\n';
+            memcpy(s, text, l);
+            s[l] = 0;
             strcpy(s + l + 1, p);
             free(text);
             text = s;
-            p = text + l;
+            p = text + l + 1;
+            lineOffsets.Append(lastOffset);
+            lastOffset = p - text;
+            phrases.Append(Justified ? phraseCnt + 1 : 1);
+            phraseCnt = 0;
+            space.Append(maxWidth - lastWidth);
+            width = 0;
+            lastWidth = 0;
+            Blank = Delim = NULL;
             continue;
          }
       }
-      w += cw;
-      if (strchr("-.,:;!?_", *p)) {
+      width += cw;
+      if (*p && strchr("-.,:;!?_", *p)) {
          Delim = p;
+         lastWidth = width;
          Blank = NULL;
       }
       p += sl;
+      offset += sl;
+   }
+   if (strlen(text + lastOffset) > 0) {
+      lineOffsets.Append(lastOffset);
+      phrases.Append(Justified ? phraseCnt + 1 : 1);
+      space.Append(0);
    }
 }
 
-const char *cTextFloatingWrapper::GetLine(int Line)
+const char *cTextFloatingWrapper::GetLine(int Line, int *Phrases, int *Space)
 {
-   char *s = NULL;
-   if (Line < lines) {
-      if (eol) {
-         *eol = '\n';
-         if (Line == lastLine + 1)
-            s = eol + 1;
-         eol = NULL;
-      }
-      if (!s) {
-         s = text;
-         for (int i = 0; i < Line; i++) {
-             s = strchr(s, '\n');
-             if (s)
-                s++;
-             else
-                break;
-         }
-      }
-      if (s) {
-         if ((eol = strchr(s, '\n')) != NULL)
-            *eol = 0;
-      }
-      lastLine = Line;
+   if (Line < lineOffsets.Size()) {
+      if (Phrases)
+         *Phrases = phrases[Line];
+      if (Space)
+         *Space = space[Line];
+
+      return (text + lineOffsets[Line]);
    }
-   return s;
+   else
+      return NULL;
 }

@@ -15,6 +15,8 @@
 #include "config.h"
 #include "background.h"
 
+class cTextFloatingWrapper;
+
 class cSkinElchiHDDisplayMenu : public cSkinDisplayMenu
 {
 private:
@@ -30,6 +32,7 @@ private:
    int scrollTotalLines, scrollShownLines, scrollOffsetLines, scrollbarTop, scrollbarHeight;
    bool SetItemEventBase(const cEvent *Event, int Index, bool Current, bool Selectable, const cChannel *Channel, bool WithDate, eTimerMatch TimerMatch, bool TimerActive, bool IsRecording, bool TimerLocal);
    cString GetComponentsString(const cComponents *Components);
+   void DrawTextBlock(cTextFloatingWrapper *Wrapper, const cFont *Font, cPixmap *Pixmap, int UpperLines, int WidthLower, int WidthUpper);
 
    bool showMessage, showVolume, timersDisplayed;
    cTimeMs volumeTimer;

@@ -83,6 +83,7 @@ void cSkinElchiHDSetup::Setup(void)
    Add(new cOsdItem(*cString::sprintf("--- %s ---", tr("General")), osUnknown, false));
    // general settings
    Add(new cMenuEditBoolItem(tr("scroll text"), &tmpElchiConfig.useScrolling));
+   Add(new cMenuEditBoolItem(tr("justified text"), &tmpElchiConfig.useJustifiedText));
    Add(new cMenuEditStraItem(tr("show timer and conflict in menu"), &tmpElchiConfig.showTimer, NUM_ELEMENTS(TimerCheckItems), TimerCheckItems));
    Add(new cMenuEditBoolItem(tr("use graphical progressbar"), &tmpElchiConfig.GraphicalProgressbar));
    Add(new cMenuEditBoolItem(tr("show remote timers in EPG"), &tmpElchiConfig.EpgShowRemoteTimers));
@@ -162,6 +163,7 @@ void cSkinElchiHDSetup::Store(void)
 
    // general settings
    SetupStore("useScrolling", ElchiConfig.useScrolling);
+   SetupStore("useJustifiedText", ElchiConfig.useJustifiedText);
    SetupStore("showTimer", ElchiConfig.showTimer);
    SetupStore("GraphicalProgressbar", ElchiConfig.GraphicalProgressbar);
    SetupStore("EpgShowRemoteTimers", ElchiConfig.EpgShowRemoteTimers);

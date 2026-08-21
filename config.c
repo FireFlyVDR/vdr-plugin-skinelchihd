@@ -18,6 +18,7 @@ cTheme Theme;
 cSkinElchiHDConfig::cSkinElchiHDConfig(void)
 {  // general settings
    useScrolling = 1;
+   useJustifiedText = 0;
    showTimer = 0;
    GraphicalProgressbar = 1;
    EpgShowRemoteTimers = 1;
@@ -71,6 +72,7 @@ bool cSkinElchiHDConfig::SetupParse(const char *Name, const char *Value)
 {
    // general settings
    if      (strcmp(Name, "useScrolling") == 0)                 useScrolling = atoi(Value);
+   else if (strcmp(Name, "useJustifiedText") == 0)             useJustifiedText = atoi(Value);
    else if (strcmp(Name, "showTimer") == 0)                    showTimer = atoi(Value);
    else if (strcmp(Name, "GraphicalProgressbar") == 0)         GraphicalProgressbar = atoi(Value);
    else if (strcmp(Name, "EpgShowRemoteTimers") == 0)          EpgShowRemoteTimers = atoi(Value);

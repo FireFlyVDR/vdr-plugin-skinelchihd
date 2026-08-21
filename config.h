@@ -36,6 +36,7 @@ public:
 
    // general settings
    int useScrolling;
+   int useJustifiedText;;
    int showTimer;
    int GraphicalProgressbar;
    int EpgShowRemoteTimers;
