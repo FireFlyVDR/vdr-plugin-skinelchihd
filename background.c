@@ -64,6 +64,7 @@ void cElchiBackground::SetOSD(cOsd *Osd)
    osd = Osd;
    mtxBg.Unlock();
 }
+
 void cElchiBackground::Flush(void)
 {
    mtxBg.Lock();
@@ -331,7 +332,6 @@ cEpgImage::cEpgImage(cPixmap *Pixmap, int Border)
    eventID = 0;
    channelID = NULL;
    recordingPath = NULL;
-   maxImage = 0;
    currentImage = -1;
    imageLastXOffset = wPixmap;
    pixmap->Clear();
@@ -363,12 +363,12 @@ void cEpgImage::Stop()
 /// delete all cached images
 void cEpgImage::Clear()
 {
-   DSYSLOG("skinelchiHD: cEpgImage::Clear() (%d)", maxImage);
+   DSYSLOG("skinelchiHD: cEpgImage::Clear() (%d)", imgEPG.Size());
    cMutexLock mtxImagesLock(&mtxImages);
-   if (maxImage > 0)
-      for (int i = 0; i < maxImage; i++)
-         delete imgEPG[i];
-   maxImage = 0;
+   while (imgEPG.Size() > 0) {
+      delete imgEPG[imgEPG.Size() - 1];
+      imgEPG.Remove(imgEPG.Size() - 1);
+   }
    currentImage = -1;
 }
 
@@ -480,15 +480,15 @@ bool cEpgImage::Update()
    bool flushRequired = false;
    cMutexLock mtxImagesLock(&mtxImages);
 
-   DSYSLOG2("cEpgImage::Update: maxImage=%u", maxImage);
-   if (maxImage > 0)
+   DSYSLOG2("cEpgImage::Update: totalImg=%d currentImg=%d", imgEPG.Size(), currentImage);
+   if (imgEPG.Size() > 0)
    {
       if (currentImage == -1 || 
-         (epgimageTimer.TimedOut() && (maxImage != 1 || currentImage != 0)))  // avoid continous drawing if only one image exists
+         (epgimageTimer.TimedOut() && (imgEPG.Size() != 1 || currentImage != 0)))  // avoid continous drawing if only one image exists
       {
          currentImage++;
 
-         if (currentImage >= maxImage)
+         if (currentImage >= imgEPG.Size())
             currentImage = 0;
 
          {  // locking block
@@ -595,29 +595,32 @@ void cEpgImage::Action(void)
          }
 
          // loop over all images
-         while (!isempty(*currentFilename) && maxImage < MAXEPGIMAGES && Running())
+         while (!isempty(*currentFilename) && Running())
          {  // start conversion only if at least one image exists
-            DSYSLOG2("skinelchiHD: cEpgImage::Action %s %u", *currentFilename, maxImage)
-            imgEPG[maxImage] = new cOSDImage(currentFilename, false, wImage, hImage, border);
+            DSYSLOG2("skinelchiHD: cEpgImage::Action %2d %s", imgEPG.Size(), *currentFilename)
+            cOSDImage *nextImage = new cOSDImage(currentFilename, false, wImage, hImage, border);
 
+            if (nextImage->GetImage()) // skip faulty images
             {  // locking block
                cMutexLock mtxImagesLock(&mtxImages);
-               maxImage++;
+               imgEPG.Append(nextImage);
             }
+            else
+               delete (nextImage);
 
             // init variables for next image
             if (isempty(*currentRecordingPath))
             {  // EPG image
                if (!isempty(*channelID))
-                  currentFilename = CheckForImage(cString::sprintf("%s/%s_%u_%u", ElchiConfig.GetEpgImageDir(), *currentChannelID, currentEventID, maxImage));
+                  currentFilename = CheckForImage(cString::sprintf("%s/%s_%u_%u", ElchiConfig.GetEpgImageDir(), *currentChannelID, currentEventID, imgEPG.Size()));
                else
                   if (ElchiConfig.EpgImageEventIdOnly == 1)
-                     currentFilename = CheckForImage(cString::sprintf("%s/%u_%u", ElchiConfig.GetEpgImageDir(), currentEventID, maxImage));
+                     currentFilename = CheckForImage(cString::sprintf("%s/%u_%u", ElchiConfig.GetEpgImageDir(), currentEventID, imgEPG.Size()));
             }
             else
             {  // recording image
-               if (maxImage < recImages.Size()) {
-                  currentFilename = recImages[maxImage];
+               if (imgEPG.Size() < recImages.Size()) {
+                  currentFilename = recImages[imgEPG.Size()];
                }
                else
                   currentFilename = "";

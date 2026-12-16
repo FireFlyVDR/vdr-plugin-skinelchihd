@@ -98,8 +98,8 @@ private:
    cString recordingPath;
    cString imageFilename;
    cTimeMs epgimageTimer;
-   int maxImage, currentImage, imageLastXOffset;
-   cOSDImage *imgEPG[MAXEPGIMAGES];
+   int currentImage, imageLastXOffset;
+   cVector<cOSDImage *> imgEPG;
    cMutex mtxImages;
    cMutex mtxEventID;
    cCondWait condWait;
