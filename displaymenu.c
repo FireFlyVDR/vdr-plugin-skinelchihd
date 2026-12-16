@@ -1410,7 +1410,7 @@ void cSkinElchiHDDisplayMenu::SetEvent(const cEvent *Event)
          text.Append(GetComponentsString(components));
    }
 
-   if (!isempty(text)) {
+   if (!isempty(*text)) {
       scrlh = slh;
       cTextFloatingWrapper tfw;
       scrollShownLines = (y5 - y)/slh;
@@ -1586,6 +1586,9 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
       uint16_t maxFileNum = 0;
       cIndexFile *index = NULL;
       int lastIndex = 0;
+      int firstErrorIndex = 0;
+      int lastErrorIndex = 0;
+
       if ((Recording->NumFrames() > 0) &&
           (access(*cIndexFile::IndexFileName(Recording->FileName(), Recording->IsPesRecording()), R_OK) == 0)) {
          hasMarks = marks.Load(Recording->FileName(), Recording->FramesPerSecond(), Recording->IsPesRecording()) && marks.Count();
@@ -1594,6 +1597,14 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
             off_t dummy;
             lastIndex = index->Last();
             index->Get(lastIndex, &maxFileNum, &dummy);
+#if defined(APIVERSNUM) && APIVERSNUM >= 20506
+            const cErrors *indexErrors = index->GetErrors();
+            if (indexErrors->Size() > 0) {
+               firstErrorIndex = indexErrors->At(0);
+               if (indexErrors->Size() > 1)
+                  lastErrorIndex = indexErrors->At(indexErrors->Size() - 1);
+            }
+#endif
          }
       }
       int cuttedLength = 0;
@@ -1676,7 +1687,17 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
 
 #if defined(APIVERSNUM) && APIVERSNUM >= 20506
       if (Info->Errors() >= 0)
-         text.Append(cString::sprintf("\n%s: %d", trVDR("errors"), Info->Errors()));
+      {  // error counter is availalbe ( != -1)
+         cString errorTime = "";
+         if (Info->Errors() > 0)
+         {  // if recording has errors
+            if (firstErrorIndex == lastErrorIndex || lastErrorIndex == 0)
+               errorTime = cString::sprintf("   (%s: %s)", tr("at"), *IndexToHMSF(firstErrorIndex, true, Recording->FramesPerSecond()));
+            else
+               errorTime = cString::sprintf("   (%s: %s,  %s: %s)", tr("first"), *IndexToHMSF(firstErrorIndex, true, Recording->FramesPerSecond()), tr("last"), *IndexToHMSF(lastErrorIndex, true, Recording->FramesPerSecond()));
+            text.Append(cString::sprintf("\n%s: %d%s", trVDR("errors"), Info->Errors(), *errorTime));
+         }
+      }
 #endif
       text.Append(cString::sprintf("\n%s: %d, %s: %d", trVDR("Priority"), Recording->Priority(), trVDR("Lifetime"), Recording->Lifetime()));
 #if defined(APIVERSNUM) && APIVERSNUM >= 20605
@@ -1731,7 +1752,7 @@ void cSkinElchiHDDisplayMenu::SetRecording(const cRecording *Recording)
             }
          }
       }
-   }
+   } // end details
 
    if (!isempty(*text)) {
       scrlh = slh;

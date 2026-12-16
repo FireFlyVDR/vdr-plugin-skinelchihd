@@ -43,6 +43,15 @@ msgstr "geschnitten"
 msgid "Size"
 msgstr "Größe"
 
+msgid "at"
+msgstr "bei"
+
+msgid "first"
+msgstr "erster"
+
+msgid "last"
+msgstr "letzter"
+
 msgid "format"
 msgstr "Format"
 
@@ -141,6 +150,9 @@ msgstr "Allgemeines"
 
 msgid "scroll text"
 msgstr "Laufschrift"
+
+msgid "justified text"
+msgstr "Blocksatz"
 
 msgid "show timer and conflict in menu"
 msgstr "Timer und Konflikte im Menü anzeigen"
