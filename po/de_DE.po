@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VDR 2.4.0\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2026-04-26 12:29+0200\n"
+"POT-Creation-Date: 2026-11-29 12:25+0100\n"
 "PO-Revision-Date: 2007-11-04 15:38+0100\n"
 "Last-Translator: Christoph Haubrich <see README>\n"
 "Language-Team: <vdr@linuxtv.org>\n"
@@ -22,9 +22,6 @@ msgstr "linker Kanal"
 msgid "right channel"
 msgstr "rechter Kanal"
 
-msgid "Duration"
-msgstr "Dauer"
-
 msgid "Video"
 msgstr "Video"
 
@@ -33,6 +30,9 @@ msgstr "Audio"
 
 msgid "Subtitle"
 msgstr "Untertitel"
+
+msgid "Duration"
+msgstr "Dauer"
 
 msgid "Length"
 msgstr "Länge"
@@ -177,8 +177,8 @@ msgid "EPG picture size"
 msgstr "EPG Bildgröße"
 
 #. TRANSLATORS: note the two leading spaces
-msgid "  duration of each EPG image [s]"
-msgstr "  Zeit je Bild [s]"
+msgid "  display duration of each EPG image [s]"
+msgstr "  Anzeigedauer je EPG-Bild [s]"
 
 #. TRANSLATORS: note the two leading spaces
 msgid "  search for EPG images with"

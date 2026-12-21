@@ -104,7 +104,7 @@ void cSkinElchiHDSetup::Setup(void)
    Add(new cMenuEditStraItem(tr("EPG picture size"), &tmpElchiConfig.EpgImageSize, NUM_ELEMENTS(EpgImageSizeItems), EpgImageSizeItems));
    if (tmpElchiConfig.EpgImageSize) {
       // TRANSLATORS: note the two leading spaces
-      Add(new cMenuEditIntItem(tr("  duration of each EPG image [s]"), &tmpElchiConfig.EpgImageDisplayTime, 1, 15));
+      Add(new cMenuEditIntItem(tr("  display duration of each EPG image [s]"), &tmpElchiConfig.EpgImageDisplayTime, 1, 15));
       // TRANSLATORS: note the two leading spaces
       Add(new cMenuEditStraItem(tr("  search for EPG images with"), &tmpElchiConfig.EpgImageEventIdOnly, NUM_ELEMENTS(EpgImageSearch), EpgImageSearch));
       // TRANSLATORS: note the two leading spaces

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: VDR 2.4.0\n"
 "Report-Msgid-Bugs-To: <see README>\n"
-"POT-Creation-Date: 2024-01-05 13:13+0100\n"
+"POT-Creation-Date: 2026-12-21 13:48+0100\n"
 "PO-Revision-Date: 2009-07-01 23:29+0100\n"
 "Last-Translator: Diego Pierotto <vdr-italian@tiscali.it>\n"
 "Language-Team:  <vdr@linuxtv.org>\n"
@@ -25,9 +25,6 @@ msgstr "canale sinistro"
 msgid "right channel"
 msgstr "canale destro"
 
-msgid "Duration"
-msgstr ""
-
 msgid "Video"
 msgstr "Video"
 
@@ -37,6 +34,9 @@ msgstr "Audio"
 msgid "Subtitle"
 msgstr "Sottotitoli"
 
+msgid "Duration"
+msgstr ""
+
 msgid "Length"
 msgstr "Durata"
 
@@ -45,6 +45,15 @@ msgstr "ridotta"
 
 msgid "Size"
 msgstr "Dimesione"
+
+msgid "at"
+msgstr ""
+
+msgid "first"
+msgstr ""
+
+msgid "last"
+msgstr ""
 
 msgid "format"
 msgstr "Formato"
@@ -67,9 +76,6 @@ msgstr " conflitti timer!"
 msgid "Next recording"
 msgstr "Prossima reg."
 
-msgid "General"
-msgstr "Generale"
-
 msgid "don't show"
 msgstr "non mostrare"
 
@@ -86,6 +92,21 @@ msgid "extra large"
 msgstr ""
 
 msgid "huge"
+msgstr ""
+
+msgid "Frame"
+msgstr ""
+
+msgid "Shadow"
+msgstr ""
+
+msgid "raised"
+msgstr ""
+
+msgid "Polaroid-like"
+msgstr ""
+
+msgid "none"
 msgstr ""
 
 msgid "size and format"
@@ -106,59 +127,14 @@ msgstr ""
 msgid "EPG + Details"
 msgstr "EPG + Dettagli"
 
-msgid "EPG + Details + Genre"
-msgstr "EPG + Dettagli + Genre"
+msgid "EPG + Details + Genre and Parental Rating"
+msgstr ""
 
 msgid "channel ID + event ID"
 msgstr ""
 
 msgid "event ID only"
 msgstr ""
-
-msgid "scroll text"
-msgstr "Testo animato"
-
-msgid "show timer and conflict in menu"
-msgstr "Mostra timer e conflitti nel menu"
-
-msgid "show logo if recording is HD/UHD"
-msgstr ""
-
-msgid "show warning if recording has errors"
-msgstr ""
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  show warning only if recording errors are more than"
-msgstr ""
-
-msgid "show recording details"
-msgstr "Mostra dettagli registrazioni"
-
-msgid "show EPG details"
-msgstr "Mostra dettagli EPG"
-
-msgid "show video format info (if available)"
-msgstr "Mostra info formato video (se disponibile)"
-
-msgid "use graphical progressbar"
-msgstr "Utilizza barra avanz. grafica"
-
-msgid "EPG picture size"
-msgstr "Dimensione immagine EPG"
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  duration of each EPG image [s]"
-msgstr "  Durata ogni immagine EPG [s]"
-
-#. TRANSLATORS: note the two leading spaces
-msgid "  search for EPG images with"
-msgstr ""
-
-msgid "show remote timers in EPG"
-msgstr ""
-
-msgid "Channel Display"
-msgstr "Visualizzazione canali"
 
 msgid "only when recording"
 msgstr "solo se in reg."
@@ -172,29 +148,95 @@ msgstr ""
 msgid "large size"
 msgstr ""
 
+msgid "General"
+msgstr "Generale"
+
+msgid "scroll text"
+msgstr "Testo animato"
+
+msgid "justified text"
+msgstr ""
+
+msgid "show timer and conflict in menu"
+msgstr "Mostra timer e conflitti nel menu"
+
+msgid "use graphical progressbar"
+msgstr "Utilizza barra avanz. grafica"
+
+msgid "show remote timers in EPG"
+msgstr ""
+
+msgid "show warning if recording has errors"
+msgstr ""
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  show warning only if recording errors are more than"
+msgstr ""
+
+msgid "show logo if recording is HD/UHD"
+msgstr ""
+
+msgid "EPG picture size"
+msgstr "Dimensione immagine EPG"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  display duration of each EPG image [s]"
+msgstr ""
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  search for EPG images with"
+msgstr ""
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  EPG picture frame"
+msgstr ""
+
+msgid "show recording details"
+msgstr "Mostra dettagli registrazioni"
+
+msgid "show EPG details"
+msgstr "Mostra dettagli EPG"
+
+msgid "show video format info (if available)"
+msgstr "Mostra info formato video (se disponibile)"
+
+msgid "Channel Display"
+msgstr "Visualizzazione canali"
+
+msgid "show channel logos"
+msgstr "Mostra loghi canali"
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  channel logo search sequence"
+msgstr ""
+
+#. TRANSLATORS: note the two leading spaces
+msgid "  write logo messages to syslog"
+msgstr ""
+
+msgid "show signal bars"
+msgstr ""
+
 msgid "show audio Info"
 msgstr ""
 
 msgid "show recording Info"
 msgstr "Mostra info registrazione"
 
-msgid "show channel logos"
-msgstr "Mostra loghi canali"
-
-msgid "search logos first as"
-msgstr ""
-
-msgid "show signal bars"
-msgstr ""
-
 msgid "show remote timers"
 msgstr ""
-
-msgid "write logo messages to syslog"
-msgstr "Mostra messaggi loghi nei log"
 
 msgid "ElchiHD skin"
 msgstr "Stile interfaccia ElchiHD"
 
 msgid "ElchiHD"
 msgstr "ElchiHD"
+
+#~ msgid "  duration of each EPG image [s]"
+#~ msgstr "  Durata ogni immagine EPG [s]"
+
+#~ msgid "EPG + Details + Genre"
+#~ msgstr "EPG + Dettagli + Genre"
+
+#~ msgid "write logo messages to syslog"
+#~ msgstr "Mostra messaggi loghi nei log"
